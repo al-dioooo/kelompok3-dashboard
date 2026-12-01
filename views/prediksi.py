@@ -7,7 +7,7 @@ import streamlit as st
 from dashboard import charts, ui
 from dashboard.context import selection
 from dashboard.data import load_deck, load_recomputed
-from dashboard.fmt import MONTHS_ID, gbp, gbp_short, nf, parse_gbp, parse_pct, pct_signed
+from dashboard.fmt import MONTHS_ID, gbp, gbp_short, nf, parse_gbp, parse_pct
 
 s = selection()
 D, R = load_deck(), load_recomputed()
@@ -33,8 +33,8 @@ with left, ui.panel("weekly", "Revenue mingguan Sep–Nov 2011 (backtest)", "Dat
     ui.chart(fig, "weekly")
     ui.table(pd.DataFrame({"Model": [x["model"] for x in D["backtestModels"]],
                            "WAPE": [parse_pct(x["wape"]) for x in D["backtestModels"]],
-                           "Bias total": pd.array([parse_pct(x["bias"]) for x in D["backtestModels"]], dtype="Float64"), "Catatan": [x["note"] for x in D["backtestModels"]]}),
-             {"WAPE": lambda v: f"{nf(v * 100, 1)}%", "Bias total": pct_signed})
+                           "Bias total": [x["bias"] for x in D["backtestModels"]], "Catatan": [x["note"] for x in D["backtestModels"]]}),
+             {"WAPE": lambda v: f"{nf(v * 100, 1)}%"})
 with right, ui.panel("forecast", "Ramalan 13 minggu (Des 2011 – Feb 2012)", "Deck slide 10", False,
                      "Total £1,77 jt. Dua minggu pucat = toko tutup Natal."):
     f = D["forecast13"]
