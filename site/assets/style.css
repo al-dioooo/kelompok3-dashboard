@@ -187,7 +187,7 @@ td.strong { font-weight: 700; }
 .sim input[type=range] { accent-color: var(--blue); }
 .sim output { font-variant-numeric: tabular-nums; text-align: right; }
 .big { font-size: 84px; font-weight: 700; letter-spacing: -2px; line-height: 1; color: var(--blue); }
-.cal { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; }
+.cal { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .cal div { border-radius: 8px; padding: 8px 4px; text-align: center; background: var(--panel); font-size: 13px; }
 .cal div b { display: block; font-size: 15px; }
 .cal div.peak { background: var(--blue); color: #fff; }

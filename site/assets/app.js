@@ -189,7 +189,7 @@
       const pts = L.x.map((x, i) => [x, L.y[i] * 100]);
       return {
         option: base({
-          grid: { left: 4, right: 12, top: 12, bottom: 4, containLabel: true },
+          grid: { left: 4, right: 22, top: 12, bottom: 4, containLabel: true },
           tooltip: tooltip({ trigger: "axis", formatter: (ps) => { const p = ps.find((q) => q.seriesName === "Lorenz") || ps[0];
             return `${nf(p.value[0])}% pelanggan terkecil<br>memegang <b>${nf(p.value[1], 1)}%</b> revenue`; } }),
           xAxis: Object.assign({}, axisCommon, { type: "value", min: 0, max: 100, interval: 25, name: "% pelanggan (terkecil → terbesar)", nameLocation: "middle", nameGap: 24,
@@ -209,7 +209,7 @@
     },
     coef() {
       const k = D.gravity.coef;
-      return { option: hbar({ names: k.map((x) => `${x.name} · ${x.value > 0 ? "+" : "−"}${nf(Math.abs(x.value), 2)}`), values: k.map((x) => x.value),
+      return { option: hbar({ names: k.map((x) => x.name), values: k.map((x) => x.value),
                               colors: k.map((x) => x.value < 0 ? C.neg : C.blue), label: (i) => (k[i].value > 0 ? "+" : "−") + nf(Math.abs(k[i].value), 2), nameWidth: 200, max: 1, xMin: -1 }),
                table: { head: ["Variabel", "Elastisitas"], right: [1], rows: k.map((x) => [x.name, (x.value > 0 ? "+" : "−") + nf(Math.abs(x.value), 2)]) } };
     },
