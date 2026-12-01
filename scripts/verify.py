@@ -41,6 +41,22 @@ from build_deck_js import render  # noqa: E402
 deck_js = (ROOT / "site" / "data" / "deck.js").read_text(encoding="utf-8")
 assert deck_js == render(), "site/data/deck.js is stale: run scripts/build_deck_js.py"
 
+# The Streamlit filter data (dashboard/explore.json) must agree with the deck's KPIs
+# for "Semua negara", and every period's country rows must add up to its total.
+explore = json.loads((ROOT / "dashboard" / "explore.json").read_text(encoding="utf-8"))
+deck_kpi = {"Tahun-1": (9.16, 19_743, 4_239, 476, 2.6), "Tahun-2": (9.33, 18_957, 4_293, 508, 3.1)}
+for period, (net_jt, orders, customers, aov, cancel) in deck_kpi.items():
+    k = explore["cells"][period]["Semua negara"]["kpi"]
+    got = (round(k["net"] / 1e6, 2), k["orders"], k["customers"], round(k["aov"]), round(k["cancel_rate"] * 100, 1))
+    assert got == (net_jt, orders, customers, aov, cancel), f"{period} KPI {got} != deck {(net_jt, orders, customers, aov, cancel)}"
+for period in explore["periods"]:
+    total = explore["cells"][period]["Semua negara"]["kpi"]["net"]
+    by_country = sum(r["net"] for r in explore["countries"][period])
+    assert abs(total - by_country) < 0.01, f"{period}: countries add up to {by_country}, total is {total}"
+    uk = explore["cells"][period]["Inggris"]["kpi"]["net"]
+    non_uk = explore["cells"][period]["Luar Inggris"]["kpi"]["net"]
+    assert abs(uk + non_uk - total) < 0.01, f"{period}: UK + luar Inggris != total"
+
 same = sum(s == "sama" for s in status.values())
 assert same >= 38, f"only {same} of {len(status)} deck numbers reproduce (expected at least 38)"
 print(f"OK: {same} of {len(status)} deck numbers reproduce; funnel ends at 1.021.254 rows")
