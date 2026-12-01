@@ -237,3 +237,66 @@ payload = {
 OUT.parent.mkdir(parents=True, exist_ok=True)
 OUT.write_text("window.RECOMPUTED = " + json.dumps(payload, ensure_ascii=False, indent=1) + ";\n", encoding="utf-8")
 print("wrote", OUT)
+
+# ---- Filter data for the Streamlit dashboard: every Periode × Negara combination ----
+# Distinct customers and products are not additive across filters, so each combination is
+# counted from the rows directly. Output: dashboard/explore.json (the HTML site does not use it).
+EXPLORE = ROOT / "dashboard" / "explore.json"
+PERIODS = {"Tahun-1": Y1, "Tahun-2": Y2, "Keduanya": Y1 | Y2}
+MONTHS = {"Tahun-1": pd.period_range("2009-12", "2010-11", freq="M"), "Tahun-2": pd.period_range("2010-12", "2011-11", freq="M"),
+          "Keduanya": pd.period_range("2009-12", "2011-11", freq="M")}
+in_scope = clean[Y1 | Y2]
+by_country = in_scope.groupby("Country")["Revenue"].sum().sort_values(ascending=False)
+TOP_COUNTRIES = [c for c in by_country.index if c != "United Kingdom"][:10]
+GROUPS = {"Semua negara": None, "Inggris": "uk", "Luar Inggris": "non-uk", **{c: c for c in TOP_COUNTRIES}}
+
+
+def in_group(df, group):
+    if group is None:
+        return pd.Series(True, index=df.index)
+    if group == "uk":
+        return df["Country"] == "United Kingdom"
+    if group == "non-uk":
+        return df["Country"] != "United Kingdom"
+    return df["Country"] == group
+
+
+def kpi_of(d):
+    sales = d[~d["IsCancel"]]
+    gross, orders = float(sales["Revenue"].sum()), int(sales["Invoice"].nunique())
+    return {"net": round(float(d["Revenue"].sum()), 2), "gross": round(gross, 2), "orders": orders,
+            "customers": int(sales["Customer ID"].nunique()), "products": int(sales["StockCode"].nunique()),
+            "aov": round(gross / orders, 2) if orders else None,
+            "units_per_order": round(float(sales["Quantity"].sum()) / orders, 1) if orders else None,
+            "cancel_rate": round(-float(d.loc[d["IsCancel"], "Revenue"].sum()) / gross, 4) if gross else None}
+
+
+def top10(d, col):
+    p = d.groupby("StockCode").agg(revenue=("Revenue", "sum"), qty=("Quantity", "sum")).sort_values(col, ascending=False).head(10)
+    return [{"code": c, "name": str(desc.get(c, "")), "revenue": round(float(r["revenue"]), 2), "qty": int(r["qty"])} for c, r in p.iterrows()]
+
+
+explore = {"periods": list(PERIODS), "groups": list(GROUPS), "cells": {}, "countries": {}}
+for pname, pmask in PERIODS.items():
+    explore["cells"][pname] = {}
+    for gname, group in GROUPS.items():
+        d = clean[pmask & in_group(clean, group)]
+        inv_t = d[~d["IsCancel"]].groupby("Invoice")["InvoiceDate"].max()  # an order is timed by its last line
+        monthly = d.groupby("Month")["Revenue"].sum()
+        explore["cells"][pname][gname] = {
+            "kpi": kpi_of(d),
+            "monthly": {"labels": [str(m) for m in MONTHS[pname]], "net": [round(float(monthly.get(m, 0.0)), 2) for m in MONTHS[pname]]},
+            "orders_by_hour": [int(v) for v in inv_t.dt.hour.value_counts().reindex(range(24), fill_value=0)],
+            "orders_by_weekday": [int(v) for v in inv_t.dt.day_of_week.value_counts().reindex(range(7), fill_value=0)],
+            "top_revenue": top10(d, "revenue"), "top_qty": top10(d, "qty"),
+        }
+    d = clean[pmask]
+    sales = d[~d["IsCancel"]]
+    tbl = pd.DataFrame({"net": d.groupby("Country")["Revenue"].sum(), "orders": sales.groupby("Country")["Invoice"].nunique(),
+                        "customers": sales.groupby("Country")["Customer ID"].nunique()}).fillna(0).sort_values("net", ascending=False)
+    explore["countries"][pname] = [{"country": c, "net": round(float(r["net"]), 2), "orders": int(r["orders"]), "customers": int(r["customers"])}
+                                   for c, r in tbl.iterrows()]
+
+EXPLORE.write_text(json.dumps(explore, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+t2 = explore["cells"]["Tahun-2"]["Semua negara"]["kpi"]
+print(f"wrote {EXPLORE} ({EXPLORE.stat().st_size // 1024} KB): Tahun-2 net £{t2['net'] / 1e6:.2f} jt, {t2['orders']} order, {t2['customers']} pelanggan")
