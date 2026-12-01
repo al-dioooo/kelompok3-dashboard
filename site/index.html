@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>csv.analytics · Dashboard Online Retail II · Kelompok 3</title>
+<link rel="icon" href="assets/icons/ikon-chart.svg">
+<link rel="stylesheet" href="assets/style.css?v=5">
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <div class="logo"><span class="mark"><img src="assets/icons/ikon-chart.svg" alt=""></span>csv.analytics</div>
+      <p class="eyebrow">Teknologi Big Data · Pertemuan 3 · Kelompok 3 · Dashboard</p>
+      <h1>Sejuta transaksi, empat pertanyaan, satu keputusan.</h1>
+      <p class="lead">Analitik 1.067.371 baris transaksi Online Retail II (Des 2009 – Des 2011) dari descriptive sampai prescriptive, diproses dengan PySpark.</p>
+      <span class="pill"><span class="num">4</span>4 level analitik Gartner · PySpark 4.3 + Spark MLlib</span>
+      <div class="team">
+        <div><div class="k">KELOMPOK 3 · CSV</div><span id="team"></span></div>
+        <div><div class="k">TRPL · SEKOLAH VOKASI IPB</div>Teknologi Big Data 2026</div>
+      </div>
+    </div>
+    <div class="ladder-mini" id="ladder-mini"></div>
+  </div>
+</header>
+
+<nav class="nav" aria-label="Bagian dashboard">
+  <div class="wrap" role="tablist">
+    <span class="brand">CSV / DASHBOARD</span>
+    <button role="tab" data-view="masalah">Masalah</button>
+    <button role="tab" data-view="data">Data</button>
+    <button role="tab" data-view="descriptive">Descriptive</button>
+    <button role="tab" data-view="diagnostic">Diagnostic</button>
+    <button role="tab" data-view="predictive">Predictive</button>
+    <button role="tab" data-view="prescriptive">Prescriptive</button>
+    <button role="tab" data-view="dampak">Dampak</button>
+    <button role="tab" data-view="cek">Cek data</button>
+    <span class="pageno" id="pageno">01</span>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ MASALAH (deck slide 02) ============ -->
+<section class="view" id="view-masalah" role="tabpanel">
+  <div class="shead"><span class="tag">Masalah · Gambaran dalam Angka</span><span class="badge">Tahun-1 vs Tahun-2</span></div>
+  <h2 class="headline">Sejuta transaksi, tapi <em>revenue Tahun-2 hanya naik 1,9%</em>.</h2>
+  <p class="context">Toko giftware online asal Inggris dengan <b>pelanggan mayoritas grosir</b>. Tahun-1 = Des 2009–Nov 2010, Tahun-2 = Des 2010–Nov 2011 (masing-masing 12 bulan penuh).</p>
+  <div class="grid">
+    <div class="c4 col">
+      <div class="phead"><span class="n">1</span><span class="t">Revenue bulanan: Tahun-2 menempel Tahun-1</span></div>
+      <div class="card" data-chart="monthly" data-title="Net revenue per bulan" data-src="data" data-h="470"></div>
+    </div>
+    <div class="c4 col">
+      <div class="phead"><span class="n">2</span><span class="t">KPI per periode</span></div>
+      <div class="card"><div class="card-top"><div class="ctitle">Metrik per tahun</div><div class="tools"><span class="src deck">Deck · slide 02</span></div></div><div id="kpi-table"></div>
+        <p class="note">Ketujuh metrik dihitung ulang dari data UCI: 13 dari 14 angka sama persis (lihat tab Cek data).</p></div>
+      <div class="grid" style="gap:16px"><div class="c6 tile"><div class="v blue">31%</div><div class="tx">revenue dipegang 1% pelanggan teratas</div></div>
+        <div class="c6 tile"><div class="v blue">0,74</div><div class="tx">koefisien Gini: sangat terkonsentrasi</div></div></div>
+    </div>
+    <div class="c4 col">
+      <div class="phead"><span class="n">3</span><span class="t">Yang ikut terlihat</span></div>
+      <div class="list" id="findings"></div>
+    </div>
+  </div>
+  <div class="takeaway"><img src="assets/icons/ikon-bulb.svg" alt=""><span>Order turun 4,0% walau nilai per order naik 6,8%: masalah utamanya ada di <em>frekuensi dan retensi pelanggan</em>, bukan di jumlah produk.</span></div>
+  <p class="source">Sumber: UCI Online Retail II (1.067.371 baris) · diolah dengan PySpark · revenue net = penjualan − pembatalan, tanpa ongkir dan fee</p>
+</section>
+
+<!-- ============ DATA (deck slides 03, 04, 15) ============ -->
+<section class="view" id="view-data" role="tabpanel">
+  <div class="shead"><span class="tag">Data · Sumber &amp; Cleaning</span><span class="badge">5 dataset · PySpark</span></div>
+  <h2 class="headline">Lima sumber data, dan cleaning yang <em>mengoreksi Top 10 lama</em>.</h2>
+  <div class="grid" style="margin-top:22px">
+    <div class="c5 col"><div class="phead"><span class="n">1</span><span class="t">Lima sumber data</span></div><div class="list" id="sources"></div></div>
+    <div class="c7 col"><div class="phead"><span class="n">2</span><span class="t">Funnel cleaning (PySpark)</span></div>
+      <div class="card" data-chart="funnel" data-title="Baris tersisa per langkah" data-sub="Dihitung ulang dari file UCI: 1.067.371 → 1.033.036 → 1.027.218 → 1.021.254. Hasil akhir sama persis; langkah ke-3 selisih 2 baris." data-src="deck" data-slide="03" data-h="250"></div></div>
+    <div class="c12 col"><div class="phead"><span class="n">3</span><span class="t">Koreksi Top 10 revenue (Pertemuan 3)</span></div>
+      <div class="card"><div class="card-top"><div class="ctitle">Cara lama · per Description vs versi bersih · per StockCode</div><div class="tools"><span class="src deck">Deck · slide 03</span></div></div><div id="top10fix"></div></div></div>
+  </div>
+  <div class="takeaway"><img src="assets/icons/ikon-bulb.svg" alt=""><span>Tanpa cleaning, ongkos kirim (DOTCOM POSTAGE £322 rb, POSTAGE £112 rb) ikut jadi “produk terlaris”; revisi menghitung <em>per StockCode dengan revenue net</em>.</span></div>
+
+  <div class="shead" style="margin-top:40px"><span class="tag">Metode · Tangga Analitik Gartner</span><span class="badge">Hindsight → Optimization</span></div>
+  <h2 class="headline">Empat pertanyaan, <em>satu jawaban per anak tangga</em>.</h2>
+  <div class="ladder" id="ladder" style="margin-top:22px"></div>
+  <div class="takeaway"><img src="assets/icons/ikon-bulb.svg" alt=""><span>Level 1–3 menjelaskan dan meramal; baru level 4 yang mengubahnya menjadi <em>keputusan dengan dampak yang bisa dihitung</em> dalam £.</span></div>
+
+  <div class="shead" style="margin-top:40px"><span class="tag">Teknologi · Pipeline Big Data</span><span class="badge">PySpark 4.3 · Spark MLlib</span></div>
+  <div class="card" style="margin-top:16px"><div class="card-top"><div class="ctitle">Alur kerja</div><div class="tools"><span class="src deck">Deck · slide 15</span></div></div>
+    <div class="pipeline" id="pipeline"></div><div class="stack" id="stack"></div>
+    <p class="note">Online Retail II (UCI · xlsx → CSV · 1.067.371 baris) → Spark DataFrame (dedup · filter · Window) → Parquet per tahun (1.021.254 baris bersih) → Spark MLlib (KMeans, GBTRegressor, RandomForest, FPGrowth) + statsmodels · scipy → optimasi (newsvendor · knapsack). Data tetap lokal.</p></div>
+</section>
+
+<!-- ============ DESCRIPTIVE (deck slides 05, 06) ============ -->
+<section class="view" id="view-descriptive" role="tabpanel">
+  <div class="shead"><span class="tag">Descriptive · Produk</span><span class="badge">Level 1 · Hindsight</span></div>
+  <h2 class="headline">Yang paling laku <em>belum tentu</em> yang paling menghasilkan.</h2>
+  <div class="grid" style="margin-top:22px">
+    <div class="c6 col"><div class="phead"><span class="n">1</span><span class="t">Top 10 revenue net</span></div>
+      <div class="card" data-chart="toprev" data-title="Revenue net per produk (£ rb)" data-sub="REGENCY CAKESTAND juara revenue, tapi #51 menurut kuantitas: harga per unitnya tinggi." data-src="deck" data-slide="05" data-h="380"></div></div>
+    <div class="c6 col"><div class="phead"><span class="n">2</span><span class="t">Top 10 kuantitas net</span></div>
+      <div class="card" data-chart="topqty" data-title="Unit terjual net (rb)" data-sub="WORLD WAR 2 GLIDERS paling banyak terjual, tapi hanya peringkat #152 menurut revenue." data-src="deck" data-slide="05" data-h="380"></div></div>
+  </div>
+  <p class="note">Batang biru = 4 produk yang masuk Top 10 revenue dan Top 10 kuantitas sekaligus.</p>
+  <div class="grid" id="abc" style="margin-top:12px"></div>
+  <div class="takeaway"><img src="assets/icons/ikon-bulb.svg" alt=""><span>Prioritas stok dan promosi jangan hanya mengikuti kuantitas: produk murah yang laku (Gliders, Cake Cases) <em>berbeda dengan produk penghasil uang</em> (Cakestand, Hanging Heart).</span></div>
+
+  <div class="shead" style="margin-top:40px"><span class="tag">Descriptive · Musim &amp; Waktu</span><span class="badge">Puncak Sep–Nov</span></div>
+  <h2 class="headline"><em>November 1,83× rata-rata bulanan</em>, dan Sabtu praktis tutup.</h2>
+  <p class="context">Pola tahunan berulang: datar Januari–Agustus, lalu <b>naik tajam sampai November</b>. Order masuk Selasa–Kamis siang, pola khas pembeli grosir.</p>
+  <div class="grid">
+    <div class="c6 col"><div class="phead"><span class="n">1</span><span class="t">Indeks musiman bulanan (1,0 = rata-rata)</span></div>
+      <div class="card" data-chart="season" data-title="Indeks revenue per bulan kalender" data-src="deck" data-slide="06" data-h="300"></div>
+      <div class="grid" id="season-tiles" style="gap:16px"></div></div>
+    <div class="c6 col"><div class="phead"><span class="n">2</span><span class="t">Order per jam (UTC)</span></div>
+      <div class="card" data-chart="hour" data-title="Jumlah order per jam" data-sub="Puncak 12.00 (6.369 order); nyaris nol di luar 08.00–18.00." data-src="deck" data-slide="06" data-h="372"></div></div>
+    <div class="c4 col"><div class="phead"><span class="n">3</span><span class="t">Order per hari</span></div>
+      <div class="card" data-chart="weekday" data-title="Jumlah order per hari" data-sub="Sabtu: 30 order selama dua tahun." data-src="data" data-h="190"></div></div>
+    <div class="c8 col"><div class="phead"><span class="n">4</span><span class="t">Nilai order</span></div>
+      <div class="grid" id="order-tiles" style="gap:16px"></div></div>
+  </div>
+  <div class="takeaway"><img src="assets/icons/ikon-bulb.svg" alt=""><span><em>Agustus adalah bulan persiapan</em>: stok kategori musiman dan katalog grosir harus siap sebelum September; kirim email Selasa–Kamis pukul 12.00.</span></div>
+  <p class="source">Indeks = rata-rata revenue bulan ÷ rata-rata semua bulan (Des 2009–Nov 2011) · jam dalam UTC · 46.921 invoice · Desember normal karena toko tutup ±10 hari</p>
+</section>
+
+<!-- ============ DIAGNOSTIC (deck slides 07, 08, 09) ============ -->
+<section class="view" id="view-diagnostic" role="tabpanel">
+  <div class="shead"><span class="tag">Diagnostic · Revenue Bridge</span><span class="badge">Level 2 · Insight</span></div>
+  <h2 class="headline">Revenue tertahan karena <em>pelanggan makin jarang order</em>.</h2>
+  <p class="context">Dekomposisi LMDI memecah perubahan revenue pelanggan ber-ID menjadi efek <b>jumlah pelanggan × frekuensi order × nilai per order</b>; rekonsiliasi tepat ke £1.</p>
+  <div class="kpis" id="bridge-kpi"></div>
+  <div class="grid">
+    <div class="c6"><div class="card" data-chart="bridge" data-title="Revenue bridge · dekomposisi LMDI" data-sub="Kontribusi tiap faktor terhadap perubahan net revenue Tahun-1 → Tahun-2." data-src="deck" data-slide="07" data-h="300">
+      <p class="note" data-after>Net revenue Tahun-1 £9,16 jt → Tahun-2 £9,33 jt <span class="chip pos">+£174,8 rb</span></p></div></div>
+    <div class="c6"><div class="card" data-chart="flow" data-title="Customer flow · pelanggan ber-ID" data-sub="Dari 2.708 pelanggan yang bertahan, hanya 1.116 yang belanja lebih banyak." data-src="deck" data-slide="07" data-h="220">
+      <div data-after><div class="ctitle" style="margin-top:8px">Komposisi pelanggan Tahun-2 (4.293)</div><div class="seg-bar" id="composition"></div>
+      <p class="note">Pelanggan baru hanya menutup kehilangan; basis lama terus menyusut. Ketiga kelompok dihitung ulang dari data: angkanya sama persis.</p></div></div></div>
+  </div>
+  <div class="takeaway"><img src="assets/icons/ikon-bulb.svg" alt=""><span>Pertumbuhan Tahun-2 sepenuhnya datang dari pelanggan baru dan guest; pelanggan lama makin jarang order, jadi <em>prioritas pertama adalah retensi</em>.</span></div>
+  <p class="source">Pelanggan ber-ID = baris dengan Customer ID (77,2% baris) · guest tidak bisa dilacak antar periode · retensi = pelanggan Tahun-1 yang kembali di Tahun-2</p>
+
+  <div class="shead" style="margin-top:40px"><span class="tag">Diagnostic · Segmentasi &amp; Retensi</span><span class="badge">K-Means · Spark MLlib · k=4</span></div>
+  <h2 class="headline">Champions = 20% pelanggan, tapi <em>74% revenue</em>.</h2>
+  <p class="context">K-Means (Spark MLlib) atas log recency, frequency, monetary membentuk <b>4 segmen</b>; konsentrasi dan retensi kohort menjelaskan kenapa kehilangan pelanggan langsung terasa.</p>
+  <div class="grid">
+    <div class="c6 col"><div class="phead"><span class="n">1</span><span class="t">Porsi pelanggan vs porsi revenue per segmen</span></div>
+      <div class="card" data-chart="segments" data-title="% pelanggan dan % revenue" data-src="deck" data-slide="08" data-h="300"></div>
+      <div class="card" data-chart="cohort" data-title="Retensi kohort · % kembali di bulan ke-N" data-sub="Deck mencetak 34% (kohort Des 2009) dan 18% (pelanggan baru) di B12; data UCI memberi 38% dan 18%." data-src="data" data-h="240"></div></div>
+    <div class="c6 col"><div class="phead"><span class="n">2</span><span class="t">Profil segmen &amp; aksi utama</span></div>
+      <div class="card"><div class="card-top"><div class="ctitle">Profil segmen</div><div class="tools"><span class="src deck">Deck · slide 08</span></div></div><div id="segment-table"></div></div>
+      <div class="grid" style="gap:16px">
+        <div class="c7"><div class="card" data-chart="lorenz" data-title="Kurva Lorenz revenue" data-src="data" data-h="240"></div></div>
+        <div class="c5 col" id="concentration"></div></div></div>
+  </div>
+  <div class="takeaway"><img src="assets/icons/ikon-bulb.svg" alt=""><span>Kehilangan satu pelanggan besar langsung terasa: 1% pelanggan memegang 31% revenue, dan <em>1.443 pelanggan At Risk</em> adalah target retensi utama.</span></div>
+  <p class="source">K-Means Spark MLlib, k = 4 (silhouette 0,53) · P(beli 90 hari) dari Random Forest · retensi kohort pelanggan baru Jan 2010–Nov 2011</p>
+
+  <div class="shead" style="margin-top:40px"><span class="tag">Diagnostic · Faktor Eksternal</span><span class="badge">World Bank · ECB · Holidays</span></div>
+  <h2 class="headline">Jarak menentukan pasar; <em>kurs GBP tidak</em>.</h2>
+  <p class="context">Gravity model menjelaskan jumlah pelanggan per negara dari populasi digital, GDP per kapita, dan <b>jarak dari London</b> (World Bank); kurs dan hari libur diuji terpisah.</p>
+  <div class="grid">
+    <div class="c7 col"><div class="phead"><span class="n">1</span><span class="t">Gravity model · World Bank (R² 0,55, n = 36 negara)</span></div>
+      <div class="card" data-chart="coef" data-title="Koefisien = elastisitas" data-sub="Ketiganya signifikan (p ≤ 0,02)." data-src="deck" data-slide="09" data-h="180"></div>
+      <div class="card" data-chart="gravity" data-title="Pelanggan aktual vs prediksi model" data-src="deck" data-slide="09" data-h="340"></div></div>
+    <div class="c5 col"><div class="phead"><span class="n">2</span><span class="t">Faktor lain yang diuji</span></div>
+      <div class="card"><div class="card-top"><div class="ctitle">Kurs GBP · ECB</div><div class="tools"><span class="chip neutral">TIDAK SIGNIFIKAN</span><span class="src deck">Deck · slide 09</span></div></div>
+        <div class="tile" style="background:none;padding:0"><div class="v">r = 0,04</div><div class="tx" id="fx"></div></div></div>
+      <div class="card focus" data-chart="holiday" data-title="Hari libur · UK holidays" data-sub="−19% revenue minggu bank holiday vs minggu sekitarnya; toko tutup di 17 dari 17 bank holiday." data-src="deck" data-slide="09" data-h="180"></div>
+      <div class="card" data-chart="price" data-title="Tier harga grosir · 32 vs 6" data-sub="Bukan elastisitas: median qty per baris di £2,55 vs £2,95 (White Hanging Heart). 30 dari 30 produk teratas: qty besar = harga lebih murah." data-src="deck" data-slide="09" data-h="200"></div></div>
+  </div>
+  <div class="takeaway"><img src="assets/icons/ikon-bulb.svg" alt=""><span>Prioritaskan pasar dekat yang masih di bawah potensi (<em>Netherlands, Ireland, Belgium</em>); kurs GBP tidak perlu menjadi alasan menunda ekspansi Eurozone.</span></div>
+  <p class="source">World Bank WDI 2010–2011 · ECB euro reference rates · UK bank holidays 2009–2011 (library holidays) · tier harga: White Hanging Heart T-Light Holder</p>
+</section>
+
+<!-- ============ PREDICTIVE (deck slides 10, 11) ============ -->
+<section class="view" id="view-predictive" role="tabpanel">
+  <div class="shead"><span class="tag">Predictive · Forecast Revenue &amp; Demand</span><span class="badge">Level 3 · Foresight</span></div>
+  <h2 class="headline">Peak 2011 bisa diramal dari data s.d. Agustus, <em>galat 12,1%</em>.</h2>
+  <p class="context">Semua model diuji jujur: <b>dilatih hanya dengan data sampai 29 Agustus 2011</b>, lalu meramal 13 minggu peak season yang belum pernah dilihat model.</p>
+  <div class="grid">
+    <div class="c7 col"><div class="phead"><span class="n">1</span><span class="t">Backtest revenue mingguan · Sep–Nov 2011</span></div>
+      <div class="card" data-chart="weekly" data-title="Revenue mingguan aktual (£ rb)" data-sub="Puncak aktual £369 rb · ratio £359 rb. Garis prediksi model tidak dicetak angkanya di deck, jadi di sini hanya aktual." data-src="data" data-h="300"></div>
+      <div class="card"><div class="card-top"><div class="ctitle">Akurasi model (WAPE)</div><div class="tools"><span class="src deck">Deck · slide 10</span></div></div><div id="model-table"></div></div></div>
+    <div class="c5 col"><div class="phead"><span class="n">2</span><span class="t">13 minggu ke depan (Des 2011 – Feb 2012)</span></div>
+      <div class="card" data-chart="forecast" data-title="Ramalan revenue mingguan (£ rb)" data-sub="Total 13 minggu: £1,77 jt. Dua minggu terang = toko tutup Natal." data-src="deck" data-slide="10" data-h="240"></div>
+      <div class="phead"><span class="n">3</span><span class="t">Demand per SKU · Spark GBTRegressor</span></div>
+      <div class="card" data-chart="skuwape" data-title="Galat total 13 minggu per SKU (WAPE)" data-sub="47,5% untuk Spark GBT, turun dari 59,2% (seasonal naive)." data-src="deck" data-slide="10" data-h="170">
+        <p class="note" data-after id="sku-note"></p></div></div>
+  </div>
+  <div class="takeaway"><img src="assets/icons/ikon-bulb.svg" alt=""><span>Model sederhana menang untuk total revenue; ML dipakai di tempat ia unggul (ratusan SKU sekaligus), dan <em>galatnya menjadi dasar safety stock</em>.</span></div>
+  <p class="source">WAPE = Σ|aktual − prediksi| ÷ Σ aktual · forward = seasonal ratio dilatih ulang s.d. 28 Nov 2011 · SARIMAX diuji lalu ditolak (forecast meledak)</p>
+
+  <div class="shead" style="margin-top:40px"><span class="tag">Predictive · Churn &amp; CLV</span><span class="badge">Spark MLlib · BG/NBD</span></div>
+  <h2 class="headline">Random Forest mengenali pelanggan yang kembali, <em>AUC 0,80</em>.</h2>
+  <div class="grid" style="margin-top:22px">
+    <div class="c6 col"><div class="phead"><span class="n">1</span><span class="t">Akan belanja lagi dalam 90 hari? (AUC ROC)</span></div>
+      <div class="card" data-chart="auc" data-title="AUC ROC per model" data-sub="Semua model hampir setara; BG/NBD yang sederhana sudah kuat, tapi menganggap pembeli 1× selalu aktif, jadi risiko churn memakai Random Forest." data-src="deck" data-slide="11" data-h="200"></div>
+      <div class="phead"><span class="n">2</span><span class="t">Lift per desil skor (D1 = paling yakin kembali)</span></div>
+      <div class="card" data-chart="lift" data-title="Lift vs acak (1,0×)" data-sub="D1 kembali 2,1× rata-rata." data-src="deck" data-slide="11" data-h="240"></div></div>
+    <div class="c6 col"><div class="phead"><span class="n">3</span><span class="t">Customer Lifetime Value · 52 minggu</span></div>
+      <div class="card"><div class="card-top"><div><div class="ctitle">Total CLV</div></div><div class="tools"><span class="src deck">Deck · slide 11</span></div></div>
+        <div class="big" style="font-size:64px">£8,95 jt</div><p class="csub">BG/NBD + Gamma-Gamma: total nilai 5.814 pelanggan ber-ID untuk 52 minggu ke depan.</p>
+        <div class="seg-bar" id="clv-bar"></div><div id="clv-table" style="margin-top:14px"></div>
+        <p class="note" id="clv-note"></p></div></div>
+  </div>
+  <div class="takeaway"><img src="assets/icons/ikon-bulb.svg" alt=""><span>Skor churn (Random Forest) dan nilai pelanggan (BG/NBD) menjadi input optimizer kampanye: yang dihubungi ditentukan <em>risiko × nilai</em>, bukan segmen saja.</span></div>
+</section>
+
+<!-- ============ PRESCRIPTIVE (deck slides 12, 13, 14) ============ -->
+<section class="view" id="view-prescriptive" role="tabpanel">
+  <div class="shead"><span class="tag">Prescriptive · Kebijakan Stok</span><span class="badge">Level 4 · Optimization</span></div>
+  <h2 class="headline">Service level optimal 73%: stok lebih ramping, <em>modal −£415 rb</em>.</h2>
+  <p class="context">Model newsvendor menimbang margin yang hilang saat kehabisan stok (Cu) terhadap biaya kelebihan stok (Co); kebijakan <b>dipilih di fold validasi</b>, lalu diuji di peak 2011.</p>
+  <div class="grid">
+    <div class="c4 col">
+      <div class="card focus"><div class="card-top"><div><div class="ctitle">Model newsvendor · simulator</div><div class="csub">s* = Cu / (Cu + Co)</div></div><div class="tools"><span class="src deck">Rumus deck · slide 12</span></div></div>
+        <div class="big" id="sstar" aria-live="polite">73%</div>
+        <div class="sim" style="margin-top:16px">
+          <label>Cu <input type="range" id="cu" min="0.05" max="1" step="0.005" value="0.45"><output id="cu-out">0,45</output></label>
+          <label>Co <input type="range" id="co" min="0.05" max="1" step="0.005" value="0.165"><output id="co-out">0,165</output></label>
+        </div>
+        <p class="note">Nilai awal dari deck: Cu = 0,45 (margin hilang per £), Co = 0,165 (30% HPP × 55%). <span id="sim-text"></span></p>
+        <button class="tbtn" id="sim-reset" style="margin-top:6px">Kembalikan ke nilai deck</button></div>
+    </div>
+    <div class="c8 col"><div class="phead"><span class="n">1</span><span class="t">Backtest peak Sep–Nov 2011 · 696 SKU</span></div>
+      <div class="card"><div id="policy-table"></div></div>
+      <div class="actions3" id="outcomes"></div>
+      <div class="card"><div class="card-top"><div class="ctitle">Rencana 13 minggu ke depan (Des 2011 – Feb 2012)</div><div class="tools"><span class="src deck">Deck · slide 12</span></div></div><div id="stock-plan"></div></div></div>
+  </div>
+  <div class="takeaway"><img src="assets/icons/ikon-bulb.svg" alt=""><span>Pilih ensemble dengan service level 73%: biaya total turun £7,3 rb dan <em>modal stok £415 rb lebih kecil</em>; gantinya fill rate turun ke 82,9%.</span></div>
+  <p class="source">Kebijakan dipilih di fold validasi Jun–Agu 2011, diuji di peak Sep–Nov 2011 · SF = safety factor · margin 45% dan biaya kelebihan stok 30% HPP = asumsi</p>
+
+  <div class="shead" style="margin-top:40px"><span class="tag">Prescriptive · Kampanye Retensi</span><span class="badge">Multiple-choice knapsack</span></div>
+  <h2 class="headline">Budget £15 rb, ekspektasi profit <em>£78,7 rb per tahun</em>.</h2>
+  <p class="context">Optimizer memilih <b>maksimal satu aksi per pelanggan</b> (email, voucher, atau telepon) untuk memaksimalkan ekspektasi profit tanpa melewati budget.</p>
+  <div class="grid">
+    <div class="c4"><div class="card focus"><div class="card-top"><div class="ctitle">ROI kampanye retensi</div><div class="tools"><span class="src deck">Deck · slide 13</span></div></div>
+      <div class="big">5,2×</div><p class="csub">£78,7 rb ekspektasi profit tambahan per tahun dari biaya £15.000.</p>
+      <div class="grid" style="gap:10px;margin-top:10px"><div class="c4 tile" style="padding:10px 12px"><div class="ctitle">Budget</div><b>£15 rb</b></div><div class="c4 tile" style="padding:10px 12px"><div class="ctitle">Pelanggan</div><b>5.800</b></div><div class="c4 tile" style="padding:10px 12px"><div class="ctitle">Biaya/plg</div><b>£2,6</b></div></div>
+      <p class="note">333 telepon ditujukan ke segmen At Risk.</p></div></div>
+    <div class="c8 col"><div class="actions3" id="actions"></div>
+      <div class="phead"><span class="n">2</span><span class="t">Cara optimizer menghitung ekspektasi profit per pelanggan</span></div>
+      <div class="formula" id="formula"></div>
+      <div class="actions3" id="lessons"></div></div>
+  </div>
+  <div class="takeaway"><img src="assets/icons/ikon-bulb.svg" alt=""><span>Budget kecil paling efektif untuk <em>telepon ke pelanggan bernilai tinggi yang berisiko</em>; diskon massal membuang uang ke pelanggan yang tetap akan membeli.</span></div>
+  <p class="source">Asumsi: efek email +2%, voucher +8%, telepon +15%; biaya telepon £20, email £0,10, voucher 10% · 5.814 pelanggan ber-ID</p>
+
+  <div class="shead" style="margin-top:40px"><span class="tag">Prescriptive · Pasar, Bundle &amp; Kalender</span><span class="badge">World Bank · FP-Growth</span></div>
+  <h2 class="headline">Garap pasar dekat, tawarkan bundle, <em>mulai pre-season Agustus</em>.</h2>
+  <div class="grid" style="margin-top:22px">
+    <div class="c4 col"><div class="phead"><span class="n">1</span><span class="t">Pasar di bawah potensi</span></div>
+      <div class="card" data-chart="markets" data-title="Potensi per tahun (£ rb)" data-sub="+29 pelanggan potensial di Netherlands ≈ £33 rb per tahun. Biru = pasar dekat yang direkomendasikan." data-src="deck" data-slide="14" data-h="220">
+        <div data-after id="markets-new"></div></div></div>
+    <div class="c4 col"><div class="phead"><span class="n">2</span><span class="t">Bundle “sering dibeli bersama”</span></div>
+      <div class="card"><div class="card-top"><div><div class="ctitle">≈ £25 rb per tahun</div><div class="csub">dari 15 bundle teratas (konversi 5%)</div></div><div class="tools"><span class="src deck">Deck · slide 14</span></div></div><div id="bundles"></div><p class="note" id="bundle-note"></p></div></div>
+    <div class="c4 col"><div class="phead"><span class="n">3</span><span class="t">Kalender promosi</span></div>
+      <div class="card"><div class="card-top"><div class="ctitle">Indeks musiman per bulan</div><div class="tools"><span class="src deck">Deck · slide 14</span></div></div><div class="cal" id="calendar"></div><div class="list" id="cal-actions" style="margin-top:14px"></div></div></div>
+  </div>
+  <div class="takeaway"><img src="assets/icons/ikon-bulb.svg" alt=""><span>Tiga langkah pendukung setelah retensi dan stok: prospek Netherlands–Ireland–Belgium, widget “sering dibeli bersama”, dan <em>pre-season di bulan Agustus</em>.</span></div>
+</section>
+
+<!-- ============ DAMPAK (deck slide 16) ============ -->
+<section class="view" id="view-dampak" role="tabpanel">
+  <div class="shead"><span class="tag">Dampak · Keputusan</span><span class="badge">#DataJadiKeputusan</span></div>
+  <h2 class="headline">Lima keputusan yang <em>direkomendasikan</em>.</h2>
+  <div class="decisions" id="decisions" style="margin-top:22px"></div>
+</section>
+
+<!-- ============ CEK DATA (recomputed from the UCI file) ============ -->
+<section class="view" id="view-cek" role="tabpanel">
+  <div class="shead"><span class="tag">Cek data · Deck vs data mentah</span><span class="badge">UCI Online Retail II</span></div>
+  <h2 class="headline">Angka deck dihitung ulang dari file UCI: <em><span id="match-count"></span> sama persis</em>.</h2>
+  <p class="context">File <b>online_retail_II.xlsx</b> (UCI dataset 502, 1.067.371 baris) diolah ulang dengan pandas. Grafik bertanda <span class="src data">Dihitung ulang · data UCI</span> memakai hasil ini; grafik bertanda <span class="src deck">Deck</span> memakai angka yang tercetak di pitch deck. Angka model (forecast, churn, CLV, optimasi) tidak dilatih ulang.</p>
+  <div class="card"><div id="check-table"></div></div>
+  <p class="note">Definisi yang dipakai agar cocok dengan deck: revenue net = Quantity × Price termasuk pembatalan (invoice “C”); Tahun-1 = Des 2009–Nov 2010, Tahun-2 = Des 2010–Nov 2011; produk dihitung per StockCode huruf besar; jam order = baris terakhir invoice; minggu = Senin–Minggu.</p>
+</section>
+
+</main>
+
+<footer><div class="wrap">Dashboard remake dari pitch deck Kelompok 3 (Dika Aprilio Wibowo, Yulian Adiprana, Hesa Raya Untara, Andi Afgan Anshar) · Teknologi Big Data, TRPL Sekolah Vokasi IPB 2026 · Data: UCI Online Retail II (CC BY 4.0) · Grafik: Apache ECharts · Font: Manrope (OFL)</div></footer>
+
+<script src="assets/vendor/echarts.min.js"></script>
+<script src="data/deck.js?v=3"></script>
+<script src="data/recomputed.js?v=3"></script>
+<script src="assets/app.js?v=5"></script>
+</body>
+</html>
