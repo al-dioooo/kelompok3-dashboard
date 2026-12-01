@@ -1,0 +1,20 @@
+# Python environment
+.venv/
+__pycache__/
+
+# Dataset: download it yourself (see README); never commit raw or cached data
+/data/
+
+# Local server leftovers and logs
+server.log
+server.pid
+*.log
+
+# Secrets
+.env
+.env.*
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
