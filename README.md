@@ -18,6 +18,7 @@ biru `#1E5BD8`, font Manrope, dan panel biru muda.
 | `tests/` | Smoke test versi Streamlit (KPI, filter, semua halaman, simulator). |
 | `site/data/recomputed.js` | Hasil olah ulang file UCI (dibuat oleh `scripts/build_data.py`). |
 | `scripts/` | Pengolahan ulang data dengan pandas, plus `verify.py` sebagai tes. |
+| `notebooks/` | Notebook Jupyter (PySpark) yang menghitung ulang seluruh dashboard dari file UCI, lengkap dengan output. |
 | `data/` | Dataset mentah dan cache. **Tidak di-commit** (lihat `.gitignore`). |
 
 ## Menjalankan dashboard
@@ -107,6 +108,41 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 Kalau mengubah angka deck, edit `site/data/deck.json` lalu jalankan
 `python3 -I scripts/build_deck_js.py` agar versi HTML ikut berubah.
 
+## Notebook: menghitung ulang dashboard
+
+`notebooks/Kelompok3_Online_Retail_II.ipynb` menghitung setiap KPI, grafik, dan tabel di lima
+halaman dashboard langsung dari file UCI. Judul bagiannya sama dengan nama halaman. Stack-nya
+mengikuti deck: PySpark 4.3 (Spark SQL dan MLlib: KMeans, GBTRegressor, RandomForest, GBTClassifier,
+LogisticRegression, FPGrowth), statsmodels (OLS, SARIMAX), scipy (BG/NBD, Gamma-Gamma), dan matplotlib.
+
+- **Hasil model** (forecast mingguan, demand per SKU, kebijakan stok, churn, CLV, kampanye,
+  gravity model, FP-Growth) dilatih ulang dengan metode yang disebut deck, lalu dicetak
+  bersebelahan dengan angka deck. Deck tidak merinci hiperparameter dan fiturnya, jadi hasilnya
+  mendekati tetapi tidak sama.
+- **Cek data** membandingkan 44 angka deck: 39 sama persis, dan notebook sama dengan dashboard
+  untuk 44 dari 44. Lima selisihnya sama dengan yang tercantum di bagian berikut.
+- **Output** ikut di-commit dan hanya berisi agregat: tidak ada daftar pelanggan atau Customer ID.
+  Jalan penuh terakhir dengan kernel baru: 9,8 menit (585 detik) di mesin ARM 4 vCPU yang dibatasi
+  5 GB RAM dan 1,5 core, dengan puncak memori 2,6 GB.
+
+Menjalankan sendiri (Python 3.12 dan Java 17), dari folder repo:
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r notebooks/requirements.txt
+.venv/bin/jupyter lab notebooks/
+```
+
+Atau tanpa membuka browser:
+
+```bash
+cd notebooks && ../.venv/bin/jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=1200 Kelompok3_Online_Retail_II.ipynb
+```
+
+Sel pertama mengunduh file UCI ke `data/raw/` kalau belum ada, lalu notebook membuat cache CSV di
+`data/cache/` dan menyimpan data World Bank serta kurs ECB di `data/external/`. Spark sengaja
+dibatasi (`local[2]`, driver 1,5 GB, 4 partisi shuffle) agar aman di laptop. Di Google Colab,
+jalankan dulu sel "Colab" di bagian atas notebook.
+
 ## Dari mana tiap angka berasal
 
 Setiap kartu grafik punya label sumber:
@@ -123,8 +159,9 @@ Tahun-1 (4.073 vs 4.072), produk kelas A (22,1% · 1.038 vs 21,9% · 1.037 SKU),
 kelas C (51,3% vs 51,6%), dan retensi kohort Des 2009 bulan ke-12 (38% vs 34%).
 
 Angka model (forecast, churn, CLV, newsvendor, knapsack, FP-Growth, gravity model)
-diambil dari deck; modelnya tidak dilatih ulang. Simulator newsvendor di tab
-Prescriptive hanya menghitung rumus deck `s* = Cu / (Cu + Co)`.
+diambil dari deck; dashboard tidak melatih ulang modelnya. Simulator newsvendor di tab
+Prescriptive hanya menghitung rumus deck `s* = Cu / (Cu + Co)`. Model yang dilatih ulang
+ada di notebook (lihat bagian sebelumnya).
 
 ## Alur kerja Git
 
