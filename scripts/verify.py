@@ -34,6 +34,13 @@ assert not missing, f"checks missing: {sorted(missing)}"
 broken = sorted(m for m in must_match if status[m] != "sama")
 assert not broken, f"no longer match the deck: {broken}"
 
+# deck.js (HTML dashboard) must be generated from deck.json (shared with Streamlit).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from build_deck_js import render  # noqa: E402
+
+deck_js = (ROOT / "site" / "data" / "deck.js").read_text(encoding="utf-8")
+assert deck_js == render(), "site/data/deck.js is stale: run scripts/build_deck_js.py"
+
 same = sum(s == "sama" for s in status.values())
 assert same >= 38, f"only {same} of {len(status)} deck numbers reproduce (expected at least 38)"
 print(f"OK: {same} of {len(status)} deck numbers reproduce; funnel ends at 1.021.254 rows")

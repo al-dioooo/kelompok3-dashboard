@@ -11,7 +11,10 @@ biru `#1E5BD8`, font Manrope, dan panel biru muda.
 | Folder | Isi |
 |---|---|
 | `site/` | Dashboard statis: `index.html` + Apache ECharts. Tidak perlu build. |
-| `site/data/deck.js` | Angka yang **tercetak** di deck, per slide. |
+| `site/data/deck.json` | Angka yang **tercetak** di deck, per slide (sumber tunggal untuk kedua versi). |
+| `site/data/deck.js` | Dibuat otomatis dari `deck.json` oleh `scripts/build_deck_js.py`. Jangan diedit langsung. |
+| `streamlit_app.py`, `dashboard/` | Versi Streamlit dari dashboard yang sama. |
+| `tests/` | Smoke test versi Streamlit. |
 | `site/data/recomputed.js` | Hasil olah ulang file UCI (dibuat oleh `scripts/build_data.py`). |
 | `scripts/` | Pengolahan ulang data dengan pandas, plus `verify.py` sebagai tes. |
 | `data/` | Dataset mentah dan cache. **Tidak di-commit** (lihat `.gitignore`). |
@@ -26,6 +29,19 @@ cd site && python3 -m http.server 8763 --bind 127.0.0.1
 
 Lalu buka <http://localhost:8763>. Membuka `site/index.html` langsung di browser juga bisa.
 
+## Menjalankan versi Streamlit
+
+Isi dan gayanya sama dengan versi HTML, dan angkanya dibaca dari file yang sama
+(`site/data/deck.json` dan `site/data/recomputed.js`). Grafiknya memakai Plotly.
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/streamlit run streamlit_app.py
+```
+
+Lalu buka <http://localhost:8501>. Kodenya ada di `streamlit_app.py` dan folder `dashboard/`
+(`data.py` memuat data, `charts.py` membuat grafik, `sections.py` berisi tiap tab).
+
 ## Mengolah ulang data
 
 1. Unduh *Online Retail II* dari UCI (dataset 502):
@@ -37,7 +53,11 @@ Lalu buka <http://localhost:8763>. Membuka `site/index.html` langsung di browser
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -I scripts/build_data.py   # tulis site/data/recomputed.js
 .venv/bin/python -I scripts/verify.py       # tes: angka kunci deck harus tetap cocok
+.venv/bin/python -I tests/smoke_streamlit.py  # tes: aplikasi Streamlit jalan tanpa error
 ```
+
+Kalau mengubah angka deck, edit `site/data/deck.json` lalu jalankan
+`python3 -I scripts/build_deck_js.py` agar versi HTML ikut berubah.
 
 ## Dari mana tiap angka berasal
 
