@@ -282,10 +282,22 @@ for pname, pmask in PERIODS.items():
     for gname, group in GROUPS.items():
         d = clean[pmask & in_group(clean, group)]
         inv_t = d[~d["IsCancel"]].groupby("Invoice")["InvoiceDate"].max()  # an order is timed by its last line
-        monthly = d.groupby("Month")["Revenue"].sum()
+        sales = d[~d["IsCancel"]]
+        per_month = pd.DataFrame({
+            "net": d.groupby("Month")["Revenue"].sum(), "gross": sales.groupby("Month")["Revenue"].sum(),
+            "orders": sales.groupby("Month")["Invoice"].nunique(), "customers": sales.groupby("Month")["Customer ID"].nunique(),
+            "cancelled": -d[d["IsCancel"]].groupby("Month")["Revenue"].sum(),
+        }).reindex(MONTHS[pname]).fillna(0.0)
         explore["cells"][pname][gname] = {
             "kpi": kpi_of(d),
-            "monthly": {"labels": [str(m) for m in MONTHS[pname]], "net": [round(float(monthly.get(m, 0.0)), 2) for m in MONTHS[pname]]},
+            "monthly": {
+                "labels": [str(m) for m in MONTHS[pname]],
+                "net": [round(float(v), 2) for v in per_month["net"]],
+                "orders": [int(v) for v in per_month["orders"]],
+                "customers": [int(v) for v in per_month["customers"]],
+                "aov": [round(float(g / o), 2) if o else None for g, o in zip(per_month["gross"], per_month["orders"])],
+                "cancel_rate": [round(float(c / g), 4) if g else None for c, g in zip(per_month["cancelled"], per_month["gross"])],
+            },
             "orders_by_hour": [int(v) for v in inv_t.dt.hour.value_counts().reindex(range(24), fill_value=0)],
             "orders_by_weekday": [int(v) for v in inv_t.dt.day_of_week.value_counts().reindex(range(7), fill_value=0)],
             "top_revenue": top10(d, "revenue"), "top_qty": top10(d, "qty"),
