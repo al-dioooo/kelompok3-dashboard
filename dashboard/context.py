@@ -5,7 +5,7 @@ import streamlit as st
 
 from .data import load_explore
 
-PERIODS = ["Tahun-2", "Tahun-1", "Keduanya"]
+PERIODS = ["Tahun-1", "Tahun-2", "Keduanya"]
 PERIOD_RANGE = {"Tahun-1": "Des 2009 – Nov 2010", "Tahun-2": "Des 2010 – Nov 2011", "Keduanya": "Des 2009 – Nov 2011"}
 DISPLAY = {"EIRE": "Ireland (EIRE)"}  # the dataset's own country name for Ireland
 
@@ -34,15 +34,15 @@ class Selection:
 
 def sidebar_filters() -> None:
     explore = load_explore()
-    st.sidebar.radio("Periode", PERIODS, key="periode", horizontal=True,
-                     help="Tahun-1 = Des 2009 – Nov 2010, Tahun-2 = Des 2010 – Nov 2011 (sama dengan deck).")
+    st.sidebar.segmented_control("Periode", PERIODS, default="Tahun-2", required=True, key="periode", width="stretch",
+                                 help="Tahun-1 = Des 2009 – Nov 2010, Tahun-2 = Des 2010 – Nov 2011 (sama dengan deck).")
     st.sidebar.selectbox("Negara", explore["groups"], key="negara", format_func=country_label,
                          help="Sepuluh negara terbesar setelah Inggris, menurut net revenue Des 2009 – Nov 2011.")
 
 
 def selection() -> Selection:
     explore = load_explore()
-    period = st.session_state.get("periode", "Tahun-2")
+    period = st.session_state.get("periode") or "Tahun-2"
     group = st.session_state.get("negara", "Semua negara")
     prev = explore["cells"]["Tahun-1"][group] if period == "Tahun-2" else None
     return Selection(period, group, explore["cells"][period][group], prev, explore)

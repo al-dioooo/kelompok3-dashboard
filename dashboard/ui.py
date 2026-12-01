@@ -11,7 +11,7 @@ from .data import ROOT
 
 FONT_FILE = ROOT / "site" / "assets" / "vendor" / "manrope-latin-wght-normal.woff2"
 C = {"blue": "#1e5bd8", "blue_soft": "#a9c0f2", "ghost": "#c9ced6", "grey": "#8a909b", "ink": "#16181d", "muted": "#5c6066",
-     "line": "#dfe3ea", "grid": "#e9ecf1", "neg": "#b42318", "pos": "#17602b"}
+     "line": "#dfe3ea", "grid": "#e9ecf1", "neg": "#b42318", "pos": "#127a5a", "ink_line": "#3a4150"}
 
 CSS = """
 @font-face { font-family: "Manrope"; src: url("%(font)s") format("woff2"); font-weight: 200 800; font-display: swap; }
@@ -19,6 +19,7 @@ CSS = """
 .block-container { max-width: 1480px; padding-top: 2.2rem; padding-bottom: 3rem; }
 header[data-testid="stHeader"] { background: transparent; }
 ::selection { background: #cfdcf8; color: #16181d; }
+.stApp, div[data-testid="stMetricValue"], [data-testid="stMetricDelta"], .ph p { font-variant-numeric: tabular-nums; }
 * { scrollbar-width: thin; scrollbar-color: #b8c0cc transparent; }
 
 /* page header */
@@ -35,15 +36,23 @@ header[data-testid="stHeader"] { background: transparent; }
 .pt .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%%; margin-right: 6px; vertical-align: 1px; }
 .pd { margin: 2px 0 0; color: #5c6066; font-size: 0.85rem; }
 div[data-testid="stMetricValue"] { font-weight: 700; letter-spacing: -0.01em; }
+[class*="st-key-kpi-"] { padding: 0.75rem 0.8rem; }
+[data-testid="stMetricDelta"] { font-size: 0.8rem; }
 div[data-testid="stMetricLabel"] p { font-weight: 600; color: #5c6066; }
 
 /* KPI cards in one row share a height */
 [data-testid="stColumn"]:has([class*="st-key-kpi-"]) > [data-testid="stVerticalBlock"],
 [data-testid="stLayoutWrapper"]:has(> [class*="st-key-kpi-"]), [class*="st-key-kpi-"] { height: 100%%; }
+/* panels in one grid row end on one line */
+[data-testid="stColumn"]:has([class*="st-key-panel-"]) > [data-testid="stVerticalBlock"],
+[data-testid="stLayoutWrapper"]:has(> [class*="st-key-panel-"]), [data-testid="stColumn"] [class*="st-key-panel-"] { height: 100%%; }
 
 /* sidebar: the app name sits above Streamlit's page navigation */
 [data-testid="stSidebarNav"]::before { content: "csv.analytics"; display: block; color: #ffffff; font-weight: 700; font-size: 1.15rem;
   letter-spacing: -0.01em; padding: 0.2rem 1rem 0.85rem; }
+section[data-testid="stSidebar"] [data-testid="stButtonGroup"] { flex-wrap: nowrap; }
+section[data-testid="stSidebar"] [data-testid="stButtonGroup"] button { padding: 0.3rem 0.55rem; min-width: 0; flex: 1 1 0; }
+section[data-testid="stSidebar"] [data-testid="stButtonGroup"] button p { font-size: 0.85rem; white-space: nowrap; }
 section[data-testid="stSidebar"] .srcnote { color: #b9c6de; font-size: 0.78rem; line-height: 1.45; }
 """
 

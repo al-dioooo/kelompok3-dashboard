@@ -11,6 +11,8 @@ showWidgetBorder = true
 baseRadius = "0.5rem"
 font = "Manrope, sans-serif"
 headingFont = "Manrope, sans-serif"
+greenColor = "#127a5a"
+redColor = "#b42318"
 
 [theme.sidebar]
 backgroundColor = "#13233f"

@@ -5,7 +5,7 @@ import streamlit as st
 from dashboard import charts, ui
 from dashboard.context import selection
 from dashboard.data import load_deck
-from dashboard.fmt import WEEKDAYS_ID, change_pct, gbp, month_label, nf
+from dashboard.fmt import WEEKDAYS_ID, change_pct, gbp, month_label, nf, vs_prev
 
 s = selection()
 D = load_deck()
@@ -29,11 +29,11 @@ peak_month = max(range(len(m["net"])), key=lambda i: m["net"][i])
 hours = s.cell["orders_by_hour"]
 peak_hour = max(range(24), key=lambda h: hours[h])
 cols = st.columns(4, gap="small")
-ui.kpi(cols[0], "products", "Produk terjual", nf(k["products"]), change_pct(k["products"], prev["products"]) if prev else None,
+ui.kpi(cols[0], "products", "Produk terjual", nf(k["products"]), vs_prev(change_pct(k["products"], prev["products"])) if prev else None,
        m["products"], help="StockCode unik (huruf besar) yang terjual; garis = per bulan.")
-ui.kpi(cols[1], "units", "Unit per order", nf(k["units_per_order"]), change_pct(k["units_per_order"], prev["units_per_order"]) if prev else None,
+ui.kpi(cols[1], "units", "Unit per order", nf(k["units_per_order"]), vs_prev(change_pct(k["units_per_order"], prev["units_per_order"])) if prev else None,
        m["units_per_order"], help="Total unit terjual dibagi jumlah order; garis = per bulan.")
-ui.kpi(cols[2], "peak-month", f"Bulan tertinggi · {month_label(m['labels'][peak_month], with_year=True)}", gbp(m["net"][peak_month]),
+ui.kpi(cols[2], "peak-month", f"Bulan tertinggi · {month_label(m['labels'][peak_month], full_year=True)}", gbp(m["net"][peak_month]),
        trend=m["net"], help="Net revenue bulan terbesar di periode ini; garis = net revenue per bulan.")
 ui.kpi(cols[3], "peak-hour", f"Jam tersibuk · {peak_hour:02d}.00 UTC", f"{nf(hours[peak_hour])} order", trend=hours, chart_type="bar",
        help="Order pada jam tersibuk; batang = order per jam 00–23 UTC.")
@@ -43,10 +43,10 @@ for col, key, title, metric, fmt in ((left, "top-revenue", "10 produk dengan net
                                      (right, "top-qty", "10 produk dengan unit terjual terbanyak", "qty", lambda v: f"{nf(v)} unit")):
     items = s.cell["top_revenue" if metric == "revenue" else "top_qty"]
     other = {x["code"] for x in s.cell["top_qty" if metric == "revenue" else "top_revenue"]}
-    with col, ui.panel(key, title, "Data UCI", True, "Biru = juga masuk 10 besar di daftar sebelah."):
+    with col, ui.panel(key, title, "Data UCI", True, "Biru tua = juga masuk 10 besar di daftar sebelah."):
         names = [x["name"][:34] + ("…" if len(x["name"]) > 34 else "") for x in items]
         values = [x[metric] for x in items]
-        fig = charts.hbar(names, values, [fmt(v) for v in values], [ui.C["blue"] if x["code"] in other else ui.C["ghost"] for x in items],
+        fig = charts.hbar(names, values, [fmt(v) for v in values], [ui.C["blue"] if x["code"] in other else ui.C["blue_soft"] for x in items],
                           xrange=[0, max(values) * 1.35])
         ui.chart(fig, key)
         with st.expander("Lihat data"):

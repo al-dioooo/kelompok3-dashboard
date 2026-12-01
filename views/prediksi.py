@@ -7,7 +7,7 @@ import streamlit as st
 from dashboard import charts, ui
 from dashboard.context import selection
 from dashboard.data import load_deck, load_recomputed
-from dashboard.fmt import MONTHS_ID, gbp, nf
+from dashboard.fmt import MONTHS_ID, gbp, gbp_short, nf, parse_gbp, parse_pct, pct_signed
 
 s = selection()
 D, R = load_deck(), load_recomputed()
@@ -32,15 +32,16 @@ with left, ui.panel("weekly", "Revenue mingguan Sep–Nov 2011 (backtest)", "Dat
     fig.update_xaxes(tickangle=0, tickmode="array", tickvals=labels[::2])
     ui.chart(fig, "weekly")
     ui.table(pd.DataFrame({"Model": [x["model"] for x in D["backtestModels"]],
-                           "WAPE": [float(x["wape"].rstrip("%").replace(",", ".")) / 100 for x in D["backtestModels"]],
-                           "Bias total": [x["bias"] for x in D["backtestModels"]], "Catatan": [x["note"] for x in D["backtestModels"]]}),
-             {"WAPE": lambda v: f"{nf(v * 100, 1)}%"})
+                           "WAPE": [parse_pct(x["wape"]) for x in D["backtestModels"]],
+                           "Bias total": pd.array([parse_pct(x["bias"]) for x in D["backtestModels"]], dtype="Float64"), "Catatan": [x["note"] for x in D["backtestModels"]]}),
+             {"WAPE": lambda v: f"{nf(v * 100, 1)}%", "Bias total": pct_signed})
 with right, ui.panel("forecast", "Ramalan 13 minggu (Des 2011 – Feb 2012)", "Deck slide 10", False,
                      "Total £1,77 jt. Dua minggu pucat = toko tutup Natal."):
     f = D["forecast13"]
     fig = charts.bar_ghost(f["labels"], f["values"], [f"£{v} rb" for v in f["values"]], "Ramalan", height=250)
     fig.update_traces(marker_color=[ui.C["blue_soft"] if i in (2, 3) else ui.C["blue"] for i in range(13)])
     fig.update_xaxes(tickangle=0, tickmode="array", tickvals=f["labels"][::2])
+    fig.update_yaxes(tickprefix="£", ticksuffix=" rb")
     ui.chart(fig, "forecast")
     with st.expander("Lihat data"):
         ui.table(pd.DataFrame({"Minggu mulai": f["labels"], "Ramalan (£ rb)": f["values"]}))
@@ -50,11 +51,12 @@ with a, ui.panel("auc", "Prediksi pelanggan kembali (AUC ROC)", "Deck slide 11",
                  "Semua model hampir setara; risiko churn memakai Random Forest."):
     au = D["auc"]
     ui.chart(charts.hbar([x["model"] for x in au], [x["value"] for x in au], [nf(x["value"], 3) for x in au],
-                         [ui.C["blue"]] + [ui.C["ghost"]] * (len(au) - 1), xrange=[0, 1.15]), "auc")
+                         [ui.C["blue"]] + [ui.C["blue_soft"]] * (len(au) - 1), xrange=[0, 1.15]), "auc")
 with b, ui.panel("lift", "Lift per desil skor churn", "Deck slide 11", False, "D1 = paling yakin kembali; garis = acak (1,0×)."):
     lf = D["lift"]
     fig = charts.bar_ghost(lf["labels"], lf["values"], [f"{nf(v, 1)}×" for v in lf["values"]], "Lift", height=230, ref=(1, "acak"))
-    fig.update_traces(marker_color=[ui.C["blue"] if v > 1 else ui.C["ghost"] for v in lf["values"]])
+    fig.update_traces(marker_color=[ui.C["blue"] if v > 1 else ui.C["blue_soft"] for v in lf["values"]])
+    fig.update_yaxes(ticksuffix="×")
     ui.chart(fig, "lift")
 
 
@@ -77,17 +79,10 @@ with right, ui.panel("policies", "Kebijakan stok: backtest peak Sep–Nov 2011, 
                      "Ensemble GBT + naif terpilih: biaya −£7,3 rb dan modal stok −£415 rb dibanding naif polos; fill rate 82,9% vs 87,7%."):
     pol = D["policies"]
 
-    def rb(text: str) -> float:  # "£206,7 rb" / "£1,76 jt" -> pounds
-        num = float(text.lstrip("£").split()[0].replace(".", "").replace(",", "."))
-        return num * (1e6 if text.endswith("jt") else 1e3)
-
-    def pc(text: str) -> float:
-        return float(text.rstrip("%").replace(",", ".")) / 100
-
-    ui.table(pd.DataFrame({"Kebijakan": [f'{p["policy"]} · {p["status"]}' for p in pol], "Biaya validasi": [rb(p["costVal"]) for p in pol],
-                           "Biaya test": [rb(p["costTest"]) for p in pol], "Fill rate": [pc(p["fill"]) for p in pol],
-                           "SKU habis": [pc(p["stockout"]) for p in pol], "Nilai stok": [rb(p["stock"]) for p in pol]}),
-             {"Biaya validasi": gbp, "Biaya test": gbp, "Nilai stok": gbp, "Fill rate": lambda v: f"{nf(v * 100, 1)}%",
+    ui.table(pd.DataFrame({"Kebijakan": [f'{p["policy"]} · {p["status"]}' for p in pol], "Biaya validasi": [parse_gbp(p["costVal"]) for p in pol],
+                           "Biaya test": [parse_gbp(p["costTest"]) for p in pol], "Fill rate": [parse_pct(p["fill"]) for p in pol],
+                           "SKU habis": [parse_pct(p["stockout"]) for p in pol], "Nilai stok": [parse_gbp(p["stock"]) for p in pol]}),
+             {"Biaya validasi": gbp_short, "Biaya test": gbp_short, "Nilai stok": gbp_short, "Fill rate": lambda v: f"{nf(v * 100, 1)}%",
               "SKU habis": lambda v: f"{nf(v * 100, 1)}%"})
     sp = D["stockPlan"]
     st.caption(f"Rencana 13 minggu: total nilai stok {sp['total']} untuk 696 SKU; reorder point = demand × L + z·σ·√L. "
@@ -97,21 +92,22 @@ cp = D["campaign"]
 a, b = st.columns([3, 2], gap="medium")
 with a, ui.panel("campaign", "Kampanye retensi (knapsack)", "Deck slide 13", False, "Budget £15 rb, 5.800 pelanggan, maksimal satu aksi per pelanggan."):
     ui.table(pd.DataFrame({"Aksi": [x["name"] for x in cp["actions"]], "Pelanggan": [int(x["count"].replace(".", "")) for x in cp["actions"]],
-                           "Biaya": [x["spend"] for x in cp["actions"]], "Ekspektasi profit": [x["gain"] for x in cp["actions"]],
+                           "Biaya": [parse_gbp(x["spend"]) for x in cp["actions"]], "Ekspektasi profit": [parse_gbp(x["gain"]) for x in cp["actions"]],
                            "Porsi budget": [x["share"] / 100 for x in cp["actions"]]}),
-             {"Pelanggan": nf, "Porsi budget": lambda v: f"{nf(v * 100)}%"})
+             {"Pelanggan": nf, "Biaya": lambda v: f"£{nf(v)}", "Ekspektasi profit": lambda v: gbp_short(v, signed_=True),
+              "Porsi budget": lambda v: f"{nf(v * 100)}%"})
     st.caption(cp["lessons"][0]["text"])
-with b, ui.panel("markets", "Pasar di bawah potensi", "Deck slide 14", False, "Potensi revenue per tahun. Biru = pasar dekat yang direkomendasikan."):
+with b, ui.panel("markets", "Pasar di bawah potensi", "Deck slide 14", False, "Potensi revenue per tahun. Biru tua = pasar dekat yang direkomendasikan."):
     mk = D["markets"]
     ui.chart(charts.hbar([x["name"] for x in mk], [x["value"] for x in mk], [x["label"] for x in mk],
-                         [ui.C["blue"] if x["name"] in ("Netherlands", "Ireland", "Belgium") else ui.C["ghost"] for x in mk], xrange=[0, 44]), "markets")
+                         [ui.C["blue"] if x["name"] in ("Netherlands", "Ireland", "Belgium") else ui.C["blue_soft"] for x in mk], xrange=[0, 44]), "markets")
 a, b = st.columns(2, gap="medium")
 with a, ui.panel("bundles", "Bundle sering dibeli bersama (FP-Growth)", "Deck slide 14", False, D["bundleNote"]):
     ui.table(pd.DataFrame({"Aturan": [x["rule"] for x in D["bundles"]],
                            "Confidence": [int(x["conf"].rstrip("%")) / 100 for x in D["bundles"]],
                            "Lift": [float(x["lift"].rstrip("×").replace(",", ".")) for x in D["bundles"]],
-                           "Nilai/tahun": [x["value"] for x in D["bundles"]]}),
-             {"Confidence": lambda v: f"{nf(v * 100)}%", "Lift": lambda v: f"{nf(v, 1)}×"})
+                           "Nilai/tahun": [parse_gbp(x["value"]) for x in D["bundles"]]}),
+             {"Confidence": lambda v: f"{nf(v * 100)}%", "Lift": lambda v: f"{nf(v, 1)}×", "Nilai/tahun": gbp_short})
 
 with b, ui.panel("decisions", "Rekomendasi", "Deck slide 14 & 16", False):
     st.markdown("\n".join(f"{i}. **{d['title']}**: {d['text']}" for i, d in enumerate(D["decisions"], 1)))

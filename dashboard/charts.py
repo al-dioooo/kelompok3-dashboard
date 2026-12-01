@@ -10,7 +10,7 @@ ROW = 30  # px per bar in horizontal bar charts
 
 def _base(fig: go.Figure, height: int, legend: bool = False) -> go.Figure:
     fig.update_layout(
-        height=height, margin=dict(l=4, r=12, t=30 if legend else 8, b=4), bargap=0.4,
+        height=height, margin=dict(l=4, r=12, t=30 if legend else 8, b=4), bargap=0.4, separators=",.",
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
         font=dict(family=FONT, color=C["ink"], size=12), showlegend=legend,
         legend=dict(orientation="h", x=0, y=1.0, xanchor="left", yanchor="bottom", font=dict(color=C["muted"], size=12), itemclick=False),
@@ -101,7 +101,7 @@ def lines(x, series, height=260, yrange=None, suffix="") -> go.Figure:
 
 def lorenz(x, y, height=260) -> go.Figure:
     fig = go.Figure([
-        go.Scatter(x=[0, 100], y=[0, 100], mode="lines", line=dict(color=C["grey"], width=1), hoverinfo="skip", name="Merata"),
+        go.Scatter(x=[0, 100], y=[0, 100], mode="lines", line=dict(color=C["muted"], width=1), hoverinfo="skip", name="Merata"),
         go.Scatter(x=x, y=y, mode="lines", line=dict(color=C["blue"], width=2.5), name="Lorenz",
                    hovertemplate="%{x}% pelanggan terkecil memegang <b>%{y:.1f}%</b> revenue<extra></extra>"),
     ])
@@ -120,7 +120,7 @@ def dumbbell(names, actual, predicted, height=300) -> go.Figure:
     for n, a, p in zip(names, actual, predicted):
         fig.add_trace(go.Scatter(x=[a, p], y=[n, n], mode="lines", line=dict(color=C["line"], width=3), showlegend=False, hoverinfo="skip"))
     marker = dict(size=10, line=dict(color="#ffffff", width=1.5))
-    fig.add_trace(go.Scatter(x=predicted, y=names, mode="markers", name="prediksi model", marker=dict(color=C["grey"], **marker),
+    fig.add_trace(go.Scatter(x=predicted, y=names, mode="markers", name="prediksi model", marker=dict(color=C["blue_soft"], **marker),
                              hovertemplate="%{y}: prediksi <b>%{x}</b><extra></extra>"))
     fig.add_trace(go.Scatter(x=actual, y=names, mode="markers", name="aktual", marker=dict(color=C["blue"], **marker),
                              hovertemplate="%{y}: aktual <b>%{x}</b><extra></extra>"))

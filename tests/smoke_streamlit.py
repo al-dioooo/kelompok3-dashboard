@@ -25,8 +25,9 @@ at = AppTest.from_file(str(ROOT / "streamlit_app.py"), default_timeout=90).run()
 ok(at)
 
 # Default view: Ringkasan, Tahun-2, Semua negara — the deck's KPIs and changes (slide 02).
-expected = {"Net revenue": ("£9,33 jt", "+1,9%"), "Order": ("18.957", "-4,0%"), "Pelanggan aktif": ("4.293", "+1,3%"),
-            "Nilai per order": ("£508", "+6,8%"), "Cancellation": ("3,1%", "+0,6 poin")}
+expected = {"Net revenue": ("£9,33 jt", "+1,9% vs Tahun-1"), "Order": ("18.957", "-4,0% vs Tahun-1"),
+            "Pelanggan aktif": ("4.293", "+1,3% vs Tahun-1"), "Nilai per order": ("£508", "+6,8% vs Tahun-1"),
+            "Cancellation": ("3,1%", "+0,6 poin vs Tahun-1")}
 for label, (value, delta) in expected.items():
     got = metric(at, label)
     assert (got.value, got.delta) == (value, delta), f"{label}: {got.value} {got.delta} != {value} {delta}"
@@ -35,10 +36,10 @@ for label, (value, delta) in expected.items():
 at.selectbox(key="negara").set_value("Inggris").run()
 ok(at)
 assert metric(at, "Net revenue").value == "£7,88 jt", metric(at, "Net revenue").value
-at.radio(key="periode").set_value("Tahun-1").run()
+at.segmented_control(key="periode").set_value("Tahun-1").run()
 ok(at)
 assert not metric(at, "Net revenue").delta, "Tahun-1 has no previous year in the data"
-at.radio(key="periode").set_value("Keduanya").run()
+at.segmented_control(key="periode").set_value("Keduanya").run()
 at.selectbox(key="negara").set_value("Semua negara").run()
 ok(at)
 assert metric(at, "Order").value == "38.700", metric(at, "Order").value
