@@ -1,0 +1,450 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T13:22:41+00:00",
+  "title": "Design System: csv.analytics",
+  "extensions": {
+    "colorMeta": {
+      "brand-blue": {
+        "role": "primary",
+        "displayName": "Kelompok Blue",
+        "canonical": "#1e5bd8",
+        "tonalRamp": [
+          "#00052e",
+          "#021f5f",
+          "#113c96",
+          "#235cd1",
+          "#4b83f3",
+          "#7cacff",
+          "#aad1ff",
+          "#d0efff"
+        ]
+      },
+      "brand-blue-soft": {
+        "role": "primary",
+        "displayName": "Context Blue",
+        "canonical": "#a9c0f2",
+        "tonalRamp": [
+          "#050b18",
+          "#1c263c",
+          "#364464",
+          "#52658f",
+          "#7689b2",
+          "#9eaed1",
+          "#c4d1ed",
+          "#e4efff"
+        ]
+      },
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Cool Canvas",
+        "canonical": "#f4f6f9",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#262628",
+          "#444547",
+          "#646668",
+          "#88898c",
+          "#adaeb0",
+          "#d0d1d2",
+          "#eeeef0"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Panel White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262626",
+          "#454545",
+          "#666666",
+          "#898989",
+          "#aeaeae",
+          "#d1d1d1",
+          "#eeeeee"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#16181d",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#25262a",
+          "#434549",
+          "#64666c",
+          "#87898f",
+          "#acaeb3",
+          "#cfd1d5",
+          "#edeef1"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted Slate",
+        "canonical": "#5c6066",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#24272a",
+          "#42454a",
+          "#63666c",
+          "#86898f",
+          "#abaeb3",
+          "#cfd1d5",
+          "#edeff1"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#dfe3ea",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#25262a",
+          "#434549",
+          "#63666c",
+          "#86898f",
+          "#abaeb3",
+          "#cfd1d5",
+          "#edeef1"
+        ]
+      },
+      "grid": {
+        "role": "neutral",
+        "displayName": "Grid",
+        "canonical": "#e9ecf1",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#252629",
+          "#434548",
+          "#64666a",
+          "#87898d",
+          "#acaeb1",
+          "#cfd1d4",
+          "#edeef1"
+        ]
+      },
+      "ghost-line": {
+        "role": "neutral",
+        "displayName": "Ghost Line",
+        "canonical": "#8a909b",
+        "tonalRamp": [
+          "#090b0e",
+          "#24272c",
+          "#41454d",
+          "#616670",
+          "#848993",
+          "#aaaeb6",
+          "#ced1d8",
+          "#eceff4"
+        ]
+      },
+      "ghost-fill": {
+        "role": "neutral",
+        "displayName": "Ghost Fill",
+        "canonical": "#c9ced6",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#24272a",
+          "#42454a",
+          "#62666d",
+          "#858990",
+          "#abaeb4",
+          "#ced1d5",
+          "#eceff2"
+        ]
+      },
+      "sidebar-ink": {
+        "role": "neutral",
+        "displayName": "Sidebar Ink",
+        "canonical": "#13233f",
+        "tonalRamp": [
+          "#060b15",
+          "#1d2737",
+          "#38455d",
+          "#556785",
+          "#788aa8",
+          "#a0afc8",
+          "#c6d2e6",
+          "#e6efff"
+        ]
+      },
+      "sidebar-raised": {
+        "role": "neutral",
+        "displayName": "Sidebar Raised",
+        "canonical": "#1c3159",
+        "tonalRamp": [
+          "#050b19",
+          "#1a263d",
+          "#344565",
+          "#4f6690",
+          "#738ab3",
+          "#9bafd1",
+          "#c2d2ed",
+          "#e3efff"
+        ]
+      },
+      "sidebar-border": {
+        "role": "neutral",
+        "displayName": "Sidebar Border",
+        "canonical": "#34507f",
+        "tonalRamp": [
+          "#040b1a",
+          "#18263f",
+          "#304568",
+          "#4b6694",
+          "#6f8ab7",
+          "#98afd5",
+          "#c0d2f0",
+          "#e1efff"
+        ]
+      },
+      "sidebar-text": {
+        "role": "neutral",
+        "displayName": "Sidebar Text",
+        "canonical": "#e8edf7",
+        "tonalRamp": [
+          "#0a0b0e",
+          "#24262b",
+          "#42454b",
+          "#62666e",
+          "#858991",
+          "#abaeb5",
+          "#ced1d6",
+          "#eceef3"
+        ]
+      },
+      "sidebar-note": {
+        "role": "neutral",
+        "displayName": "Sidebar Note",
+        "canonical": "#b9c6de",
+        "tonalRamp": [
+          "#080b12",
+          "#212731",
+          "#3d4554",
+          "#5c667a",
+          "#7f8a9d",
+          "#a5aebf",
+          "#cad1df",
+          "#e9eff9"
+        ]
+      },
+      "sidebar-accent": {
+        "role": "primary",
+        "displayName": "Sidebar Accent",
+        "canonical": "#8fb0ee",
+        "tonalRamp": [
+          "#030a1c",
+          "#172642",
+          "#2f446d",
+          "#49659a",
+          "#6d89bd",
+          "#97aeda",
+          "#bfd2f5",
+          "#e0efff"
+        ]
+      },
+      "rise": {
+        "role": "semantic",
+        "displayName": "Rise Green",
+        "canonical": "#127a5a",
+        "tonalRamp": [
+          "#001007",
+          "#002f1f",
+          "#06523b",
+          "#1c7759",
+          "#4d9b7c",
+          "#81bda3",
+          "#afddc9",
+          "#d5f8e8"
+        ]
+      },
+      "fall": {
+        "role": "semantic",
+        "displayName": "Fall Red",
+        "canonical": "#b42318",
+        "tonalRamp": [
+          "#230000",
+          "#4f0201",
+          "#7f180f",
+          "#b32f22",
+          "#d95c4c",
+          "#f58d7d",
+          "#ffb8ab",
+          "#ffdcd1"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Page title",
+        "purpose": "Once per page; the largest type in the app."
+      },
+      "headline": {
+        "displayName": "KPI value",
+        "purpose": "st.metric values; size is Streamlit's metric default."
+      },
+      "title": {
+        "displayName": "Panel title",
+        "purpose": "Panel headers."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Page subtitle with active filters; panel notes at 0.85rem."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Source lines and KPI labels in muted slate."
+      },
+      "chart": {
+        "displayName": "Chart text",
+        "purpose": "Plotly ticks, legends, value labels; hover at 13px."
+      }
+    },
+    "shadows": [],
+    "motion": [],
+    "breakpoints": [],
+    "scope": "Streamlit app only; site/ (deck-styled HTML) is out of scope.",
+    "chartStrokes": [
+      {
+        "name": "series-selected",
+        "value": "2.5px, brand-blue, markers 7px with 1.5px white ring"
+      },
+      {
+        "name": "series-ghost",
+        "value": "1.5px, ghost-line"
+      },
+      {
+        "name": "reference",
+        "value": "1px, muted"
+      }
+    ],
+    "numberFormat": {
+      "separators": ",.",
+      "thousands": ".",
+      "decimal": ",",
+      "currencyShort": [
+        "£x,xx jt",
+        "£x,x rb"
+      ],
+      "deltaSuffix": "vs Tahun-1"
+    }
+  },
+  "components": [
+    {
+      "name": "KPI Card",
+      "kind": "card",
+      "refersTo": "kpi-card",
+      "description": "Label, value, change vs Tahun-1 and a monthly sparkline in the delta's color; cards in a row share a height.",
+      "html": "<div class=\"ds-kpi\"><div class=\"ds-kpi-label\">Net revenue</div><div class=\"ds-kpi-value\">£9,33 jt</div><span class=\"ds-kpi-delta\">↑ +1,9% vs Tahun-1</span><svg class=\"ds-kpi-spark\" viewBox=\"0 0 120 36\" preserveAspectRatio=\"none\"><polyline fill=\"none\" stroke=\"#127a5a\" stroke-width=\"2\" points=\"0,26 11,29 22,30 33,27 44,30 55,25 66,25 77,26 88,25 99,18 110,17 120,8\"/></svg></div>",
+      "css": ".ds-kpi { font-family: Manrope, system-ui, sans-serif; background: #ffffff; border: 1px solid #dfe3ea; border-radius: 0.5rem; padding: 0.75rem 0.8rem; color: #16181d; font-variant-numeric: tabular-nums; width: 220px; } .ds-kpi-label { font-weight: 600; color: #5c6066; font-size: 0.875rem; } .ds-kpi-value { font-weight: 700; letter-spacing: -0.01em; font-size: 2.25rem; line-height: 1.2; } .ds-kpi-delta { display: inline-block; font-size: 0.8rem; color: #127a5a; background: rgba(18,122,90,0.1); border-radius: 999px; padding: 1px 8px; } .ds-kpi-spark { display: block; width: 100%; height: 48px; margin-top: 10px; }"
+    },
+    {
+      "name": "Panel with source line",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "White hairlined panel; title left, source line right with a blue (follows filters) or grey (fixed) dot; optional muted note.",
+      "html": "<section class=\"ds-panel\"><div class=\"ds-pt\"><h3>Net revenue per bulan</h3><span class=\"ds-src\"><span class=\"ds-dot\"></span><b>Data UCI</b> · ikut filter</span></div><p class=\"ds-pd\">Garis abu-abu = Tahun-1, bulan yang sama.</p><div class=\"ds-body\"></div></section>",
+      "css": ".ds-panel { font-family: Manrope, system-ui, sans-serif; background: #ffffff; border: 1px solid #dfe3ea; border-radius: 0.5rem; padding: 1rem; color: #16181d; } .ds-pt { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; } .ds-pt h3 { font-size: 1rem; font-weight: 700; margin: 0; letter-spacing: -0.005em; } .ds-src { font-size: 0.78rem; color: #5c6066; white-space: nowrap; } .ds-src b { font-weight: 600; } .ds-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; background: #1e5bd8; } .ds-pd { margin: 2px 0 0; color: #5c6066; font-size: 0.85rem; } .ds-body { height: 120px; }"
+    },
+    {
+      "name": "Previous-year ghost (line)",
+      "kind": "custom",
+      "refersTo": "bar-mark",
+      "description": "Signature: Tahun-2 in brand blue with white-ringed markers over the Tahun-1 trace in ghost grey.",
+      "html": "<svg class=\"ds-ghost\" viewBox=\"0 0 240 100\"><line x1=\"0\" y1=\"80\" x2=\"240\" y2=\"80\" stroke=\"#e9ecf1\"/><line x1=\"0\" y1=\"50\" x2=\"240\" y2=\"50\" stroke=\"#e9ecf1\"/><line x1=\"0\" y1=\"20\" x2=\"240\" y2=\"20\" stroke=\"#e9ecf1\"/><polyline fill=\"none\" stroke=\"#8a909b\" stroke-width=\"1.5\" points=\"10,70 50,74 90,66 130,70 170,52 210,30 230,14\"/><polyline fill=\"none\" stroke=\"#1e5bd8\" stroke-width=\"2.5\" points=\"10,72 50,80 90,72 130,74 170,48 210,26 230,8\"/><g fill=\"#1e5bd8\" stroke=\"#ffffff\" stroke-width=\"1.5\"><circle cx=\"10\" cy=\"72\" r=\"3.5\"/><circle cx=\"50\" cy=\"80\" r=\"3.5\"/><circle cx=\"90\" cy=\"72\" r=\"3.5\"/><circle cx=\"130\" cy=\"74\" r=\"3.5\"/><circle cx=\"170\" cy=\"48\" r=\"3.5\"/><circle cx=\"210\" cy=\"26\" r=\"3.5\"/><circle cx=\"230\" cy=\"8\" r=\"3.5\"/></g></svg>",
+      "css": ".ds-ghost { width: 320px; height: 140px; background: #ffffff; }"
+    },
+    {
+      "name": "Previous-year ghost (columns)",
+      "kind": "custom",
+      "refersTo": "bar-ghost",
+      "description": "Wide ghost-fill Tahun-1 column behind a narrow brand-blue current column, 3px corners.",
+      "html": "<div class=\"ds-cols\"><div class=\"ds-col\"><span class=\"g\" style=\"height:60%\"></span><span class=\"c\" style=\"height:70%\"></span></div><div class=\"ds-col\"><span class=\"g\" style=\"height:80%\"></span><span class=\"c\" style=\"height:74%\"></span></div><div class=\"ds-col\"><span class=\"g\" style=\"height:45%\"></span><span class=\"c\" style=\"height:55%\"></span></div></div>",
+      "css": ".ds-cols { display: flex; gap: 16px; align-items: flex-end; height: 120px; padding: 8px; background: #ffffff; border-bottom: 1px solid #dfe3ea; } .ds-col { position: relative; width: 40px; height: 100%; } .ds-col span { position: absolute; bottom: 0; border-radius: 3px 3px 0 0; } .ds-col .g { left: 0; width: 40px; background: #c9ced6; } .ds-col .c { left: 10px; width: 21px; background: #1e5bd8; }"
+    },
+    {
+      "name": "Ranked bars",
+      "kind": "custom",
+      "refersTo": "bar-mark-context",
+      "description": "Sorted horizontal bars, value at the tip in ink; blue for the selection, context blue for the rest.",
+      "html": "<div class=\"ds-hbar\"><div class=\"r\"><span class=\"n\">United Kingdom</span><span class=\"b\" style=\"width:90%;background:#1e5bd8\"></span><span class=\"v\">£7,88 jt</span></div><div class=\"r\"><span class=\"n\">Netherlands</span><span class=\"b\" style=\"width:22%;background:#a9c0f2\"></span><span class=\"v\">£271,8 rb</span></div><div class=\"r\"><span class=\"n\">Ireland (EIRE)</span><span class=\"b\" style=\"width:20%;background:#a9c0f2\"></span><span class=\"v\">£252,3 rb</span></div></div>",
+      "css": ".ds-hbar { font-family: Manrope, system-ui, sans-serif; font-size: 12px; color: #16181d; width: 340px; background: #ffffff; font-variant-numeric: tabular-nums; } .ds-hbar .r { display: flex; align-items: center; height: 30px; gap: 6px; } .ds-hbar .n { width: 100px; text-align: right; } .ds-hbar .b { height: 18px; border-radius: 0 3px 3px 0; max-width: 150px; } .ds-hbar .v { white-space: nowrap; }"
+    },
+    {
+      "name": "Sidebar navigation",
+      "kind": "nav",
+      "refersTo": "sidebar",
+      "description": "Ink-blue sidebar: app name, page links with Material icons, active link on the raised tone.",
+      "html": "<nav class=\"ds-side\"><div class=\"ds-brand\">csv.analytics</div><a class=\"on\" href=\"#\">Ringkasan</a><a href=\"#\">Produk &amp; Musim</a><a href=\"#\">Pelanggan</a><a href=\"#\">Prediksi &amp; Rekomendasi</a><a href=\"#\">Cek data</a><p class=\"ds-note\">Data: UCI Online Retail II, 1.067.371 baris (Des 2009 – Des 2011).</p></nav>",
+      "css": ".ds-side { font-family: Manrope, system-ui, sans-serif; background: #13233f; color: #e8edf7; width: 240px; padding: 16px 8px; } .ds-brand { color: #ffffff; font-weight: 700; font-size: 1.15rem; letter-spacing: -0.01em; padding: 0.2rem 0.5rem 0.85rem; } .ds-side a { display: block; color: #e8edf7; text-decoration: none; font-size: 0.9rem; padding: 6px 10px; border-radius: 0.5rem; } .ds-side a:hover { background: #1c3159; } .ds-side a.on { background: #1c3159; font-weight: 600; } .ds-side a:focus-visible { outline: 2px solid #8fb0ee; outline-offset: 1px; } .ds-note { color: #b9c6de; font-size: 0.78rem; line-height: 1.45; border-top: 1px solid #34507f; padding-top: 12px; margin: 16px 8px 0; }"
+    },
+    {
+      "name": "Periode segmented control",
+      "kind": "chip",
+      "refersTo": "sidebar-segmented-option",
+      "description": "Three options share the sidebar width without wrapping; selected option takes the sidebar accent.",
+      "html": "<div class=\"ds-seg-wrap\"><div class=\"ds-seg\"><button>Tahun-1</button><button class=\"on\">Tahun-2</button><button>Keduanya</button></div></div>",
+      "css": ".ds-seg-wrap { background: #13233f; padding: 12px; width: 240px; } .ds-seg { display: flex; } .ds-seg button { font-family: Manrope, system-ui, sans-serif; flex: 1 1 0; min-width: 0; padding: 0.3rem 0.55rem; font-size: 0.85rem; white-space: nowrap; background: #13233f; color: #e8edf7; border: 1px solid #34507f; margin-left: -1px; cursor: pointer; } .ds-seg button:first-child { border-radius: 0.5rem 0 0 0.5rem; } .ds-seg button:last-child { border-radius: 0 0.5rem 0.5rem 0; } .ds-seg button:hover { background: #1c3159; } .ds-seg button.on { color: #8fb0ee; border-color: #8fb0ee; position: relative; } .ds-seg button:focus-visible { outline: 2px solid #8fb0ee; outline-offset: 1px; }"
+    },
+    {
+      "name": "Negara select",
+      "kind": "input",
+      "refersTo": "sidebar",
+      "description": "Streamlit select box on the sidebar's raised tone.",
+      "html": "<div class=\"ds-sel-wrap\"><label>Negara</label><button class=\"ds-sel\">Semua negara <span>⌄</span></button></div>",
+      "css": ".ds-sel-wrap { font-family: Manrope, system-ui, sans-serif; background: #13233f; padding: 12px; width: 240px; color: #e8edf7; font-size: 0.875rem; } .ds-sel { font-family: Manrope, system-ui, sans-serif; display: flex; justify-content: space-between; width: 100%; margin-top: 6px; padding: 8px 10px; background: #1c3159; color: #e8edf7; border: 1px solid #34507f; border-radius: 0.5rem; font-size: 0.875rem; } .ds-sel:hover { border-color: #8fb0ee; } .ds-sel:focus-visible { outline: none; border-color: #8fb0ee; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Analyst's Workbench",
+    "overview": "**Creative North Star: \"The Analyst's Workbench\"**\n\nA working BI dashboard for one dataset, in the register of Looker Studio and Metabase: a deep ink-blue sidebar holds the app name, page links and the two filters; the main area is a cool light-grey canvas on which white panels sit in a grid. Nothing on the page performs. The largest type is a 1.75rem page title; every other voice is a panel title, a number, or a small source line.\n\nThe system has one accent and one move. Brand blue marks the selected period and the series being read; everything else is ink, grey or hairline. The move is the previous-year ghost: wherever time is on an axis, Tahun-1 sits behind Tahun-2 as a pale grey trace, and every KPI states its change against it. Green and red exist only to say whether a number rose or fell.\n\nDensity is moderate and stable: KPI cards in one row share a height, panels in one grid row end on one line, and figures are tabular so columns of numbers align. Every panel says where its numbers come from and whether the filters touch them.",
+    "keyCharacteristics": [
+      "Ink-blue sidebar, grey canvas, white panels with hairline borders and 8px corners.",
+      "One accent (brand blue) for the selected period; a lighter blue for context bars.",
+      "Previous-year ghost behind every time-based chart; change vs Tahun-1 on every KPI.",
+      "Manrope throughout, tabular figures, Indonesian number formatting (1.067.371; 9,16; £9,33 jt).",
+      "Flat: depth comes from white-on-grey and hairlines, never from shadows."
+    ],
+    "rules": [
+      {
+        "name": "The One Accent Rule",
+        "body": "Brand blue means \"the selection you are reading\". Comparison data steps down to context blue or ghost grey; no second hue is introduced for a series.",
+        "section": "colors"
+      },
+      {
+        "name": "The Signal-Only Rule",
+        "body": "Green and red appear only where a value rose or fell (KPI delta, diverging bars). They never decorate a category or a status.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Every number on the page uses tabular figures, and every number is preformatted in Indonesian convention (period for thousands, comma for decimals, \"rb\" and \"jt\" for £ thousands and millions); charts set `separators=\",.\"` so Plotly agrees.",
+        "section": "typography"
+      },
+      {
+        "name": "The Equal-Height Rule",
+        "body": "KPI cards in a row share one height, and panels in one grid row stretch to end on one line.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat Panel Rule",
+        "body": "A panel is white, hairlined and shadowless; separation comes from the canvas showing between panels.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** draw Tahun-1 as the grey ghost behind the selected period on every time-based chart, and label every KPI change \"vs Tahun-1\".",
+      "**Do** give every panel a source line with the blue or grey dot saying whether the filters apply.",
+      "**Do** preformat every displayed number in Indonesian convention and keep tabular figures.",
+      "**Do** keep panels white, hairlined, 8px-cornered and shadowless on the grey canvas, with rows equal in height.",
+      "**Do** reserve brand blue for the selection and step comparison data down to context blue or grey."
+    ],
+    "donts": [
+      "**Don't** use green or red for anything but rise and fall.",
+      "**Don't** add shadows, gradients or a second accent hue to panels or series.",
+      "**Don't** rebuild the deck's slide arrangement here: no headline larger than the 1.75rem page title, no takeaway bars, no prose cards.",
+      "**Don't** borrow styling from `site/`; it is a separate deck-styled surface."
+    ]
+  }
+}

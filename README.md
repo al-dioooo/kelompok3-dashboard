@@ -13,8 +13,9 @@ biru `#1E5BD8`, font Manrope, dan panel biru muda.
 | `site/` | Dashboard statis: `index.html` + Apache ECharts. Tidak perlu build. |
 | `site/data/deck.json` | Angka yang **tercetak** di deck, per slide (sumber tunggal untuk kedua versi). |
 | `site/data/deck.js` | Dibuat otomatis dari `deck.json` oleh `scripts/build_deck_js.py`. Jangan diedit langsung. |
-| `streamlit_app.py`, `dashboard/` | Versi Streamlit dari dashboard yang sama. |
-| `tests/` | Smoke test versi Streamlit. |
+| `streamlit_app.py`, `views/`, `dashboard/` | Versi Streamlit: dashboard umum dengan sidebar, filter, KPI, grafik, dan tabel. |
+| `dashboard/explore.json` | Data filter Periode × Negara, dihitung ulang dari file UCI (dibuat oleh `scripts/build_data.py`). |
+| `tests/` | Smoke test versi Streamlit (KPI, filter, semua halaman, simulator). |
 | `site/data/recomputed.js` | Hasil olah ulang file UCI (dibuat oleh `scripts/build_data.py`). |
 | `scripts/` | Pengolahan ulang data dengan pandas, plus `verify.py` sebagai tes. |
 | `data/` | Dataset mentah dan cache. **Tidak di-commit** (lihat `.gitignore`). |
@@ -31,16 +32,63 @@ Lalu buka <http://localhost:8763>. Membuka `site/index.html` langsung di browser
 
 ## Menjalankan versi Streamlit
 
-Isi dan gayanya sama dengan versi HTML, dan angkanya dibaca dari file yang sama
-(`site/data/deck.json` dan `site/data/recomputed.js`). Grafiknya memakai Plotly.
+Versi ini memakai tata letak dashboard umum (seperti Looker Studio atau Metabase), bukan gaya slide deck:
+
+- **Sidebar:** lima halaman (Ringkasan, Produk & Musim, Pelanggan, Prediksi & Rekomendasi, Cek data)
+  dan dua filter: **Periode** (Tahun-1, Tahun-2, Keduanya) dan **Negara** (semua, Inggris, luar Inggris,
+  atau satu dari sepuluh negara terbesar lainnya).
+- **Tiap halaman:** baris KPI dengan perubahan terhadap Tahun-1, grid grafik, dan tabel yang bisa diurutkan
+  (klik judul kolom). Saat Tahun-2 dipilih, grafik waktu menggambar Tahun-1 sebagai garis atau batang abu-abu di belakangnya.
+- **Sumber angka:** setiap panel menulis sumbernya dan apakah ikut filter. Angka dari data UCI ikut filter;
+  hasil model dari deck (forecast, churn, CLV, stok, kampanye) tidak ikut filter dan diberi catatan.
+
+Angka filter dihitung ulang dari file UCI oleh `scripts/build_data.py` ke `dashboard/explore.json`;
+angka deck dibaca dari `site/data/deck.json`. Grafiknya memakai Plotly.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/streamlit run streamlit_app.py
 ```
 
-Lalu buka <http://localhost:8501>. Kodenya ada di `streamlit_app.py` dan folder `dashboard/`
-(`data.py` memuat data, `charts.py` membuat grafik, `sections.py` berisi tiap tab).
+Lalu buka <http://localhost:8501>. Kodenya: `streamlit_app.py` (navigasi dan filter), `views/` (satu file per halaman),
+dan `dashboard/` (`data.py` memuat data, `context.py` filter, `ui.py` panel dan KPI, `charts.py` grafik, `fmt.py` format angka).
+Catatan produk ada di `PRODUCT.md`; arah desain dan aturan visual di `.impeccable/` dan `DESIGN.md`.
+
+## Deploy publik: https://k3-streamlit.aldio.dev
+
+Versi Streamlit berjalan di server Evergarden OCI dan dibuka ke publik lewat Cloudflare Tunnel (tanpa login Cloudflare Access).
+
+| Bagian | Nilai |
+|---|---|
+| Checkout | `~/deploy/k3-dashboard` (checkout terpisah dengan `.venv` sendiri; jangan deploy dari checkout pengembangan) |
+| Service | `k3-dashboard.service` (systemd, `127.0.0.1:8503`, `Restart=always`, hardening sama dengan `klp4-dashboard.service`) |
+| Tunnel | "Evergarden OCI" `daa144e2-1a80-4c82-a2b3-993b3c365f44`, aturan ingress `k3-streamlit.aldio.dev → http://127.0.0.1:8503` tepat di atas catch-all `http_status:404` |
+| DNS | zona `aldio.dev`: CNAME `k3-streamlit` → `daa144e2-1a80-4c82-a2b3-993b3c365f44.cfargotunnel.com` (proxied) |
+
+Aplikasi hanya membaca file yang di-commit (`site/data/`, `dashboard/explore.json`, font Manrope). Dataset mentah dan `.env` tidak dibutuhkan.
+
+### Deploy ulang dari `main` (setelah PR di-merge)
+
+```bash
+cd ~/deploy/k3-dashboard
+git fetch origin
+git checkout --detach origin/main
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python -I tests/smoke_streamlit.py
+sudo systemctl restart k3-dashboard
+curl -s http://127.0.0.1:8503/_stcore/health   # harus "ok"
+```
+
+Cek status dan log: `systemctl status k3-dashboard` dan `journalctl -u k3-dashboard -f`.
+
+### Mematikan
+
+- Sementara: `sudo systemctl stop k3-dashboard` (situs lalu menjawab 502 dari Cloudflare; nyalakan lagi dengan `sudo systemctl start k3-dashboard`).
+- Permanen:
+  1. `sudo systemctl disable --now k3-dashboard && sudo rm /etc/systemd/system/k3-dashboard.service && sudo systemctl daemon-reload`
+  2. Hapus aturan ingress `k3-streamlit.aldio.dev` dari tunnel: ambil konfigurasi dengan `cf tunnels config get <tunnel-id>`, hapus hanya aturan itu, lalu kirim kembali dengan `cf tunnels config update <tunnel-id> --body '<json>'` (set `CLOUDFLARE_ACCOUNT_ID` ke akun Evergarden). Aturan lain jangan diubah.
+  3. Hapus record DNS `k3-streamlit.aldio.dev` di zona `aldio.dev` (`cf dns records delete <record-id> --zone aldio.dev`).
+  4. `rm -rf ~/deploy/k3-dashboard`
 
 ## Mengolah ulang data
 
@@ -51,7 +99,7 @@ Lalu buka <http://localhost:8501>. Kodenya ada di `streamlit_app.py` dan folder 
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-.venv/bin/python -I scripts/build_data.py   # tulis site/data/recomputed.js
+.venv/bin/python -I scripts/build_data.py   # tulis site/data/recomputed.js dan dashboard/explore.json
 .venv/bin/python -I scripts/verify.py       # tes: angka kunci deck harus tetap cocok
 .venv/bin/python -I tests/smoke_streamlit.py  # tes: aplikasi Streamlit jalan tanpa error
 ```
