@@ -286,6 +286,7 @@ for pname, pmask in PERIODS.items():
         per_month = pd.DataFrame({
             "net": d.groupby("Month")["Revenue"].sum(), "gross": sales.groupby("Month")["Revenue"].sum(),
             "orders": sales.groupby("Month")["Invoice"].nunique(), "customers": sales.groupby("Month")["Customer ID"].nunique(),
+            "products": sales.groupby("Month")["StockCode"].nunique(), "units": sales.groupby("Month")["Quantity"].sum(),
             "cancelled": -d[d["IsCancel"]].groupby("Month")["Revenue"].sum(),
         }).reindex(MONTHS[pname]).fillna(0.0)
         explore["cells"][pname][gname] = {
@@ -295,6 +296,8 @@ for pname, pmask in PERIODS.items():
                 "net": [round(float(v), 2) for v in per_month["net"]],
                 "orders": [int(v) for v in per_month["orders"]],
                 "customers": [int(v) for v in per_month["customers"]],
+                "products": [int(v) for v in per_month["products"]],
+                "units_per_order": [round(float(u / o), 1) if o else None for u, o in zip(per_month["units"], per_month["orders"])],
                 "aov": [round(float(g / o), 2) if o else None for g, o in zip(per_month["gross"], per_month["orders"])],
                 "cancel_rate": [round(float(c / g), 4) if g else None for c, g in zip(per_month["cancelled"], per_month["gross"])],
             },
