@@ -46,7 +46,7 @@
       yAxis: Object.assign({}, axisCommon, { type: "category", inverse: true, data: names,
         axisLabel: { color: C.ink, fontFamily: FONT, fontSize: 12, width: nameWidth, overflow: "truncate" }, axisLine: { show: false } }),
       series: [{ type: "bar", barMaxWidth: 18,
-        data: values.map((v, i) => ({ value: v, itemStyle: { color: colors[i], borderRadius: hbarEnd(v) }, label: { position: v < 0 ? "left" : "right" } })),
+        data: values.map((v, i) => ({ value: v, itemStyle: { color: colors[i], borderRadius: hbarEnd(v) }, label: { position: "right" } })),  // negatives: label sits just right of the zero line
         label: tipLabel((p) => label(p.dataIndex)), labelLayout: { hideOverlap: false },
         markLine: xMin < 0 ? { silent: true, symbol: "none", label: { show: false }, lineStyle: { color: C.muted, type: "solid", width: 1 }, data: [{ xAxis: 0 }] } : undefined }],
     });
@@ -141,8 +141,8 @@
     },
     bridge() {
       const b = D.bridge;
-      return { option: hbar({ names: b.map((x) => x.factor + (x.note ? " · " + x.note : "")), values: b.map((x) => x.value),
-                              colors: b.map((x) => x.value < 0 ? C.neg : C.blue), label: (i) => b[i].label, nameWidth: 230, max: 480, xMin: -480 }),
+      return { option: hbar({ names: b.map((x) => x.factor), values: b.map((x) => x.value),
+                              colors: b.map((x) => x.value < 0 ? C.neg : C.blue), label: (i) => b[i].label + (b[i].note ? " · " + b[i].note : ""), nameWidth: 180, max: 480, xMin: -480 }),
                table: { head: ["Faktor", "Kontribusi"], right: [1], rows: b.map((x) => [x.factor, x.label]).concat([["<b>Total</b>", "<b>+£174,8 rb</b>"]]) } };
     },
     flow() {
