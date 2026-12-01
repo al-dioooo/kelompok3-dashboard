@@ -1,0 +1,12 @@
+# Notebook Kelompok3_Online_Retail_II.ipynb (butuh juga Java 17 untuk PySpark)
+pyspark==4.3.0
+pandas==3.1.2
+openpyxl==3.1.5
+statsmodels==0.15.0
+scipy==1.18.1
+holidays==0.109
+matplotlib==3.11.2
+nbconvert==7.17.2
+ipykernel==7.4.0
+# Hanya untuk membuka notebook secara interaktif (jupyter lab notebooks/)
+jupyterlab==4.6.6
