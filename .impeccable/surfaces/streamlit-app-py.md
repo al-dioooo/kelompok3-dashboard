@@ -27,7 +27,7 @@ STORY: The visitor sets Periode and Negara, reads five KPIs with their change ag
 
 FIRST VIEWPORT: Sidebar left: app name, five page links, Periode and Negara filters, source note. Main: page title with the active filters on one line; a row of five KPI cards (net revenue, order, pelanggan aktif, nilai per order, cancellation), each with its change and a monthly sparkline; below, a 2:1 grid of monthly net revenue (selected year over the previous-year ghost) and revenue by country; then the sortable country table.
 
-FORM: Category standard (canon), pinned by the brief; references Looker Studio and Metabase. Signature move: the previous-year ghost; every time-based chart draws Tahun-1 as a pale grey trace behind Tahun-2, and every KPI states its change against it. seed: none (unavailable)
+FORM: Category standard (canon), pinned by the brief; references Looker Studio and Metabase. Signature move: the previous-year ghost; every time-based chart draws Tahun-1 as a pale grey trace behind Tahun-2, and every KPI states its change against it. The roll ran after the brief pinned the direction; the pinned category standard stands. seed:08dab1c36012935a
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 
