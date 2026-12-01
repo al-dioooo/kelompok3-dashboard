@@ -54,6 +54,42 @@ Lalu buka <http://localhost:8501>. Kodenya: `streamlit_app.py` (navigasi dan fil
 dan `dashboard/` (`data.py` memuat data, `context.py` filter, `ui.py` panel dan KPI, `charts.py` grafik, `fmt.py` format angka).
 Catatan produk ada di `PRODUCT.md`; arah desain dan aturan visual di `.impeccable/` dan `DESIGN.md`.
 
+## Deploy publik: https://k3-streamlit.aldio.dev
+
+Versi Streamlit berjalan di server Evergarden OCI dan dibuka ke publik lewat Cloudflare Tunnel (tanpa login Cloudflare Access).
+
+| Bagian | Nilai |
+|---|---|
+| Checkout | `~/deploy/k3-dashboard` (checkout terpisah dengan `.venv` sendiri; jangan deploy dari checkout pengembangan) |
+| Service | `k3-dashboard.service` (systemd, `127.0.0.1:8503`, `Restart=always`, hardening sama dengan `klp4-dashboard.service`) |
+| Tunnel | "Evergarden OCI" `daa144e2-1a80-4c82-a2b3-993b3c365f44`, aturan ingress `k3-streamlit.aldio.dev → http://127.0.0.1:8503` tepat di atas catch-all `http_status:404` |
+| DNS | zona `aldio.dev`: CNAME `k3-streamlit` → `daa144e2-1a80-4c82-a2b3-993b3c365f44.cfargotunnel.com` (proxied) |
+
+Aplikasi hanya membaca file yang di-commit (`site/data/`, `dashboard/explore.json`, font Manrope). Dataset mentah dan `.env` tidak dibutuhkan.
+
+### Deploy ulang dari `main` (setelah PR di-merge)
+
+```bash
+cd ~/deploy/k3-dashboard
+git fetch origin
+git checkout --detach origin/main
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python -I tests/smoke_streamlit.py
+sudo systemctl restart k3-dashboard
+curl -s http://127.0.0.1:8503/_stcore/health   # harus "ok"
+```
+
+Cek status dan log: `systemctl status k3-dashboard` dan `journalctl -u k3-dashboard -f`.
+
+### Mematikan
+
+- Sementara: `sudo systemctl stop k3-dashboard` (situs lalu menjawab 502 dari Cloudflare; nyalakan lagi dengan `sudo systemctl start k3-dashboard`).
+- Permanen:
+  1. `sudo systemctl disable --now k3-dashboard && sudo rm /etc/systemd/system/k3-dashboard.service && sudo systemctl daemon-reload`
+  2. Hapus aturan ingress `k3-streamlit.aldio.dev` dari tunnel: ambil konfigurasi dengan `cf tunnels config get <tunnel-id>`, hapus hanya aturan itu, lalu kirim kembali dengan `cf tunnels config update <tunnel-id> --body '<json>'` (set `CLOUDFLARE_ACCOUNT_ID` ke akun Evergarden). Aturan lain jangan diubah.
+  3. Hapus record DNS `k3-streamlit.aldio.dev` di zona `aldio.dev` (`cf dns records delete <record-id> --zone aldio.dev`).
+  4. `rm -rf ~/deploy/k3-dashboard`
+
 ## Mengolah ulang data
 
 1. Unduh *Online Retail II* dari UCI (dataset 502):
