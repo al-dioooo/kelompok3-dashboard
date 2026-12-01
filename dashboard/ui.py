@@ -1,6 +1,7 @@
-"""Deck-style building blocks. Reuses site/assets/style.css so both dashboards look the same."""
+"""Dashboard building blocks: page header, KPI cards, panels with a source line, sortable tables."""
 import base64
 import html
+from contextlib import contextmanager
 from functools import lru_cache
 
 import pandas as pd
@@ -8,107 +9,93 @@ import streamlit as st
 
 from .data import ROOT
 
-ASSETS = ROOT / "site" / "assets"
-C = {"blue": "#1e5bd8", "blue_soft": "#8fb0ee", "grey": "#8a909b", "ink": "#16181d", "muted": "#5c6066",
-     "line": "#d9dce2", "grid": "#eceef2", "neg": "#b42318"}
+FONT_FILE = ROOT / "site" / "assets" / "vendor" / "manrope-latin-wght-normal.woff2"
+C = {"blue": "#1e5bd8", "blue_soft": "#a9c0f2", "ghost": "#c9ced6", "grey": "#8a909b", "ink": "#16181d", "muted": "#5c6066",
+     "line": "#dfe3ea", "grid": "#e9ecf1", "neg": "#b42318", "pos": "#17602b"}
 
-# Streamlit-specific layout on top of the shared stylesheet.
-OVERRIDES = """
-html, body, .stApp, .stApp button, .stApp input, .stApp p, .stApp label { font-family: Manrope, system-ui, sans-serif; }
-.block-container { max-width: 1440px; padding-top: 1.5rem; }
+CSS = """
+@font-face { font-family: "Manrope"; src: url("%(font)s") format("woff2"); font-weight: 200 800; font-display: swap; }
+.stApp, .stApp button, .stApp input, .stApp textarea, .stApp label, .stApp p, .stApp li { font-family: Manrope, system-ui, sans-serif; }
+.block-container { max-width: 1480px; padding-top: 2.2rem; padding-bottom: 3rem; }
 header[data-testid="stHeader"] { background: transparent; }
-.hero { border-radius: 24px; margin-bottom: 8px; }
-.hero .wrap { padding: 32px 36px; }
-.stTabs [role="tablist"] { gap: 10px; border-bottom: 1px solid var(--line); }
-.stTabs [data-testid="stTab"], .stTabs [data-testid="stTab"] p { font-size: 16px; color: var(--muted); }
-.stTabs [data-testid="stTab"][aria-selected="true"], .stTabs [data-testid="stTab"][aria-selected="true"] p { color: var(--blue); font-weight: 700; }
-h2.headline { margin-top: 8px; }
-.shead { margin-top: 18px; }
-.card-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; }
-.card-head > div:first-child { flex: 1 1 240px; }
-.stExpander summary p { font-size: 13px; font-weight: 600; color: var(--muted); }
-.chip, th { white-space: nowrap; }
-div[data-testid="stMetricValue"] { font-size: 84px; font-weight: 700; color: var(--blue); letter-spacing: -2px; line-height: 1; }
-div[data-testid="stMetricLabel"] p { color: var(--blue); font-weight: 600; letter-spacing: .9px; text-transform: uppercase; font-size: 13px; }
+::selection { background: #cfdcf8; color: #16181d; }
+* { scrollbar-width: thin; scrollbar-color: #b8c0cc transparent; }
+
+/* page header */
+.ph h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; margin: 0; padding: 0; line-height: 1.2; color: #16181d; }
+.ph p { margin: 6px 0 0; color: #5c6066; font-size: 0.95rem; }
+
+/* panels and KPI cards are white on the grey canvas */
+[class*="st-key-panel-"], [class*="st-key-kpi-"] { background: #ffffff; }
+[class*="st-key-panel-"] { padding: 4px 2px 2px; }
+.pt { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.pt h3 { font-size: 1rem; font-weight: 700; margin: 0; padding: 0; color: #16181d; letter-spacing: -0.005em; }
+.pt .src { font-size: 0.78rem; color: #5c6066; white-space: nowrap; }
+.pt .src b { font-weight: 600; }
+.pt .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%%; margin-right: 6px; vertical-align: 1px; }
+.pd { margin: 2px 0 0; color: #5c6066; font-size: 0.85rem; }
+div[data-testid="stMetricValue"] { font-weight: 700; letter-spacing: -0.01em; }
+div[data-testid="stMetricLabel"] p { font-weight: 600; color: #5c6066; }
+
+/* KPI cards in one row share a height */
+[data-testid="stColumn"]:has([class*="st-key-kpi-"]) > [data-testid="stVerticalBlock"],
+[data-testid="stLayoutWrapper"]:has(> [class*="st-key-kpi-"]), [class*="st-key-kpi-"] { height: 100%%; }
+
+/* sidebar: the app name sits above Streamlit's page navigation */
+[data-testid="stSidebarNav"]::before { content: "csv.analytics"; display: block; color: #ffffff; font-weight: 700; font-size: 1.15rem;
+  letter-spacing: -0.01em; padding: 0.2rem 1rem 0.85rem; }
+section[data-testid="stSidebar"] .srcnote { color: #b9c6de; font-size: 0.78rem; line-height: 1.45; }
 """
 
 
 @lru_cache
-def data_uri(rel_path: str) -> str:
-    """Embed a file from site/assets as a data URI (no copies, no static file server needed)."""
-    path = ASSETS / rel_path
-    mime = {".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2"}[path.suffix]
-    return f"data:{mime};base64," + base64.b64encode(path.read_bytes()).decode()
+def _font_uri() -> str:
+    return "data:font/woff2;base64," + base64.b64encode(FONT_FILE.read_bytes()).decode()
 
 
 def inject_css() -> None:
-    css = (ASSETS / "style.css").read_text(encoding="utf-8")
-    css = css.replace('url("vendor/manrope-latin-wght-normal.woff2")', f'url("{data_uri("vendor/manrope-latin-wght-normal.woff2")}")')
-    st.html(f"<style>{css}\n{OVERRIDES}</style>")
+    st.html("<style>" + CSS % {"font": _font_uri()} + "</style>")
 
 
 def esc(text) -> str:
     return html.escape(str(text))
 
 
-def block_head(tag: str, badge: str, headline: str | None = None, context: str | None = None) -> None:
-    """Slide header: tag pill, badge, headline (HTML allowed for the blue <em>), context line."""
-    out = f'<div class="shead"><span class="tag">{tag}</span><span class="badge">{badge}</span></div>'
-    if headline:
-        out += f'<h2 class="headline">{headline}</h2>'
-    if context:
-        out += f'<p class="context">{context}</p>'
-    st.html(out)
+def page_header(title: str, subtitle: str) -> None:
+    st.html(f'<div class="ph"><h1>{esc(title)}</h1><p>{esc(subtitle)}</p></div>')
 
 
-def phead(n: int, title: str) -> None:
-    st.html(f'<div class="phead"><span class="n">{n}</span><span class="t">{title}</span></div>')
+def kpi(col, key: str, label: str, value: str, delta: str | None = None, trend=None, inverse: bool = False, help: str | None = None,
+        chart_type: str = "line") -> None:
+    """One KPI card: value, change against Tahun-1 (when there is one) and a monthly sparkline."""
+    with col.container(border=True, key=f"kpi-{key}"):
+        st.metric(label, value, delta=delta, delta_color="inverse" if inverse else "normal", help=help,
+                  chart_data=[v if v is not None else 0 for v in trend] if trend else None, chart_type=chart_type)
 
 
-def takeaway(text: str) -> None:
-    st.html(f'<div class="takeaway"><img src="{data_uri("icons/ikon-bulb.svg")}" alt=""><span>{text}</span></div>')
+@contextmanager
+def panel(key: str, title: str, source: str, filtered: bool, note: str | None = None):
+    """A white panel with its title and where its numbers come from (and whether the filters apply)."""
+    color, scope = (C["blue"], "ikut filter") if filtered else (C["grey"], "tidak ikut filter")
+    head = (f'<div class="pt"><h3>{esc(title)}</h3><span class="src"><span class="dot" style="background:{color}"></span>'
+            f'<b>{esc(source)}</b> · {scope}</span></div>')
+    if note:
+        head += f'<p class="pd">{esc(note)}</p>'
+    with st.container(border=True, key=f"panel-{key}"):
+        st.html(head)
+        yield
 
 
-def source(text: str) -> None:
-    st.html(f'<p class="source">{text}</p>')
+def chart(fig, key: str) -> None:
+    st.plotly_chart(fig, width="stretch", config={"displayModeBar": False}, key=key)
 
 
-def src_chip(src: str, slide: str | None = None) -> str:
-    if src == "data":
-        return '<span class="src data">Dihitung ulang · data UCI</span>'
-    return f'<span class="src deck">Deck · slide {slide}</span>' if slide else '<span class="src deck">Deck</span>'
+def table(df: pd.DataFrame, formats: dict | None = None, height: int | None = None) -> None:
+    """Sortable table. Formatting is display-only, so sorting still uses the numbers."""
+    styler = df.style.format(formats or {}, na_rep="–").hide(axis="index")
+    kwargs = {"height": height} if height else {}
+    st.dataframe(styler, hide_index=True, width="stretch", **kwargs)
 
 
-def table(head: list, rows: list, right=(), hl=()) -> str:
-    th = "".join(f'<th class="{"r" if i in right else ""}">{esc(h)}</th>' for i, h in enumerate(head))
-    body = "".join(
-        f'<tr class="{"hl" if ri in hl else ""}">' + "".join(f'<td class="{"r" if i in right else ""}">{c}</td>' for i, c in enumerate(r)) + "</tr>"
-        for ri, r in enumerate(rows))
-    return f"<table><thead><tr>{th}</tr></thead><tbody>{body}</tbody></table>"
-
-
-def card(title: str, body_html: str, src: str = "deck", slide: str | None = None, sub: str | None = None, focus: bool = False) -> None:
-    """A static deck card (tables, lists) with the same header as chart cards."""
-    st.html(f'<div class="card{" focus" if focus else ""}">{card_head(title, src, slide, sub)}{body_html}</div>')
-
-
-def card_head(title: str, src: str, slide: str | None, sub: str | None) -> str:
-    subline = f'<div class="csub">{esc(sub)}</div>' if sub else ""
-    return (f'<div class="card-head"><div><div class="ctitle">{esc(title)}</div>{subline}</div>'
-            f'<div class="tools">{src_chip(src, slide)}</div></div>')
-
-
-def chart(title: str, fig, table_df: pd.DataFrame, src: str = "deck", slide: str | None = None,
-          sub: str | None = None, key: str | None = None) -> None:
-    """Chart card: header with source chip, the Plotly chart, and its table view in an expander."""
-    with st.container(border=True):
-        st.html(card_head(title, src, slide, sub))
-        st.plotly_chart(fig, width="stretch", config={"displayModeBar": False}, key=key)
-        with st.expander("Tabel"):
-            st.dataframe(table_df, hide_index=True, width="stretch")
-
-
-def tiles(items: list, cls: str = "c4", blue: bool = True) -> None:
-    v = "v blue" if blue else "v"
-    st.html('<div class="grid" style="gap:16px">' + "".join(
-        f'<div class="{cls} tile"><div class="{v}">{esc(t["value"])}</div><div class="tx">{esc(t["text"])}</div></div>' for t in items) + "</div>")
+def model_note(text: str = "Hasil model dari pitch deck Kelompok 3. Filter Periode dan Negara tidak mengubah angka ini.") -> None:
+    st.info(text, icon=":material/info:")
